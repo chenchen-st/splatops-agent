@@ -1,0 +1,25 @@
+{
+  "exp_id": "gear_baseline_v1",
+  "scene": "industrial_steel_gear",
+  "summary": {
+    "psnr": 28.95,
+    "ssim": 0.931,
+    "lpips": 0.068,
+    "num_gaussians": 420000,
+    "peak_vram_mb": 4850
+  },
+  "hyperparams": {
+    "sh_degree": 2,
+    "densify_grad_threshold": 0.0002,
+    "opacity_reset_interval": 3000,
+    "iterations": 30000
+  },
+  "per_view": {
+    "view_01": {"psnr": 29.4, "ssim": 0.941, "lpips": 0.059},
+    "view_02": {"psnr": 29.1, "ssim": 0.936, "lpips": 0.063},
+    "view_03": {"psnr": 28.8, "ssim": 0.929, "lpips": 0.070},
+    "view_04": {"psnr": 28.5, "ssim": 0.922, "lpips": 0.075},
+    "view_05": {"psnr": 29.2, "ssim": 0.935, "lpips": 0.064},
+    "view_06": {"psnr": 28.7, "ssim": 0.923, "lpips": 0.077}
+  }
+}

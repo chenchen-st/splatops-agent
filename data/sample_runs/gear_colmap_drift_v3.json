@@ -1,0 +1,25 @@
+{
+  "exp_id": "gear_colmap_drift_v3",
+  "scene": "industrial_steel_gear",
+  "summary": {
+    "psnr": 27.30,
+    "ssim": 0.889,
+    "lpips": 0.112,
+    "num_gaussians": 415000,
+    "peak_vram_mb": 4810
+  },
+  "hyperparams": {
+    "sh_degree": 2,
+    "densify_grad_threshold": 0.0002,
+    "opacity_reset_interval": 3000,
+    "iterations": 30000
+  },
+  "per_view": {
+    "view_01": {"psnr": 27.8, "ssim": 0.899, "lpips": 0.101},
+    "view_02": {"psnr": 27.5, "ssim": 0.894, "lpips": 0.106},
+    "view_03": {"psnr": 27.1, "ssim": 0.886, "lpips": 0.115},
+    "view_04": {"psnr": 26.8, "ssim": 0.880, "lpips": 0.121},
+    "view_05": {"psnr": 27.6, "ssim": 0.893, "lpips": 0.108},
+    "view_06": {"psnr": 27.0, "ssim": 0.882, "lpips": 0.121}
+  }
+}

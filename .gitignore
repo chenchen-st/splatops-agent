@@ -1,0 +1,28 @@
+# Secrets & local env (NEVER commit API keys!)
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Python bytecode & test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Local databases & runtime artifacts
+*.db
+*.sqlite3
+data/runtime/
+reports/
+
+# IDE configs
+.idea/
+.vscode/

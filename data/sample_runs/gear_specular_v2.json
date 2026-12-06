@@ -1,0 +1,25 @@
+{
+  "exp_id": "gear_specular_v2",
+  "scene": "industrial_steel_gear",
+  "summary": {
+    "psnr": 28.10,
+    "ssim": 0.912,
+    "lpips": 0.089,
+    "num_gaussians": 465000,
+    "peak_vram_mb": 5320
+  },
+  "hyperparams": {
+    "sh_degree": 3,
+    "densify_grad_threshold": 0.0002,
+    "opacity_reset_interval": 3000,
+    "iterations": 30000
+  },
+  "per_view": {
+    "view_01": {"psnr": 29.6, "ssim": 0.943, "lpips": 0.057},
+    "view_02": {"psnr": 29.3, "ssim": 0.938, "lpips": 0.061},
+    "view_03": {"psnr": 29.0, "ssim": 0.931, "lpips": 0.068},
+    "view_04": {"psnr": 24.3, "ssim": 0.854, "lpips": 0.142},
+    "view_05": {"psnr": 29.4, "ssim": 0.937, "lpips": 0.062},
+    "view_06": {"psnr": 25.0, "ssim": 0.869, "lpips": 0.144}
+  }
+}
