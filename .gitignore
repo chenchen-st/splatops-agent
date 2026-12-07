@@ -21,6 +21,7 @@ build/
 *.db
 *.sqlite3
 data/runtime/
+/data/real_runs/
 reports/
 
 # IDE configs

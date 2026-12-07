@@ -51,18 +51,18 @@ def rank_view_regressions(
     for view_id in common_views:
         b_view = baseline.per_view[view_id]
         c_view = current.per_view[view_id]
-        regressions.append(
-            ViewRegression(
-                view_id=view_id,
-                baseline_psnr=b_view.psnr,
-                current_psnr=c_view.psnr,
-                psnr_diff=round(c_view.psnr - b_view.psnr, 3),
-                ssim_diff=round(c_view.ssim - b_view.ssim, 4),
-                lpips_diff=round(c_view.lpips - b_view.lpips, 4),
+        card = ViewRegression(
+            view_id=view_id,
+            baseline_psnr=b_view.psnr,
+            current_psnr=c_view.psnr,
+            psnr_diff=round(c_view.psnr - b_view.psnr, 3),
+            ssim_diff=round(c_view.ssim - b_view.ssim, 4),
+            lpips_diff=round(c_view.lpips - b_view.lpips, 4),
             )
-        )
-
-    regressions.sort(key=lambda item: item.psnr_diff)
+        regressions.append(card)
+    def get_diff(item):
+        return item.psnr_diff
+    regressions.sort(key=get_diff)    
     return regressions[:top_k]
 
 
