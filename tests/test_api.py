@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -92,3 +94,44 @@ def test_comparison_reports_missing_experiment(client, missing_field):
     assert response.status_code == 404
     assert "missing_exp" in response.json()["detail"]
     assert client.get("/comparisons").json() == []
+
+
+def test_upload_experiment_and_fetch(client):
+    content = (SAMPLE_DIR / f"{BASELINE}.json").read_bytes()
+    response = client.post("/experiments/upload", files={"file": ("run.json", content, "application/json")})
+    expected = sample(BASELINE)
+    assert response.status_code == 200
+    assert response.json() == {"exp_id": BASELINE, "scene": expected["scene"]}
+    stored = client.get(f"/experiments/{BASELINE}")
+    assert stored.status_code == 200
+    assert stored.json() == expected
+
+
+@pytest.mark.parametrize("content", [b'{"scene":"\xff"}', b'{"exp_id":', b'{"psnr":NaN}'])
+def test_upload_invalid_utf8_or_json(client, content):
+    response = client.post("/experiments/upload", files={"file": ("run.json", content, "application/json")})
+    assert response.status_code == 400
+    assert response.json()["detail"] == "上传文件不是合法的 UTF-8 JSON"
+
+
+def test_upload_invalid_experiment(client):
+    run = sample(BASELINE)
+    run["summary"]["psnr"] = "bad"
+    files = {"file": ("run.json", json.dumps(run), "application/json")}
+    response = client.post("/experiments/upload", files=files)
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["summary", "psnr"]
+    assert client.get("/experiments").json() == []
+
+
+def test_import_sample_runs(database_url, tmp_path):
+    script = SAMPLE_DIR.parents[1] / "scripts" / "import_runs.py"
+    command = [
+        sys.executable, "-X", "utf8", str(script),
+        "--input-dir", str(SAMPLE_DIR), "--database-url", database_url,
+    ]
+    result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", check=True)
+    assert "成功 3" in result.stdout and "失败 0" in result.stdout
+    with TestClient(create_app(database_url)) as client:
+        stored = client.get("/experiments").json()
+    assert {run["exp_id"] for run in stored} == {BASELINE, SPECULAR, "gear_colmap_drift_v3"}
