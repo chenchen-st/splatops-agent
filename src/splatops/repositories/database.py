@@ -1,4 +1,8 @@
 from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+from urllib.request import url2pathname
+
 from sqlalchemy import Boolean, DateTime, Float, Integer, String, Text, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
@@ -46,5 +50,13 @@ class ComparisonTable(Base):
 def create_db_session_factory(database_url: str = "sqlite:///data/runtime/splatops.db"):
     """初始化数据库引擎、自动建表，并返回 Session 工厂。"""
     engine = create_engine(database_url, echo=False)
+    if engine.dialect.name == "sqlite":
+        (filename,), options = engine.dialect.create_connect_args(engine.url)
+        if options.get("uri") and filename.startswith("file:"):
+            uri = urlsplit(filename)
+            in_memory = uri.path == ":memory:" or "memory" in parse_qs(uri.query).get("mode", [])
+            filename = url2pathname(uri.path) if not in_memory and uri.netloc in ("", "localhost") else None
+        if filename and filename != ":memory:":
+            Path(filename).parent.mkdir(parents=True, exist_ok=True)
     Base.metadata.create_all(engine)
     return engine, sessionmaker(bind=engine, expire_on_commit=False)
