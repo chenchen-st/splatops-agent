@@ -16,6 +16,7 @@ dependencies = [
     "pydantic>=2.7",
     "python-dotenv>=1.0",
     "sqlalchemy>=2.0",
+    "rank-bm25>=0.2.2",
 ]
 
 [tool.setuptools.packages.find]
