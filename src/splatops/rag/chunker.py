@@ -12,7 +12,7 @@ class KnowledgeChunk(BaseModel):
     content: str
 
 
-def _sections(text: str) -> Iterator[tuple[str, str]]:
+def _sections(text: str, doc_name: str) -> Iterator[tuple[str, str]]:
     """仅用二级标题分节，保留节内的小标题和代码示例。"""
     title = ""
     lines = []
@@ -33,6 +33,8 @@ def _sections(text: str) -> Iterator[tuple[str, str]]:
         lines.append(line)
     if title:
         yield title, "".join(lines).strip()
+    elif body := text.strip():
+        yield doc_name, body
 
 
 def chunk_markdown(
@@ -42,7 +44,7 @@ def chunk_markdown(
         raise ValueError("切块参数必须满足 0 <= overlap < max_chars")
 
     chunks = []
-    for number, (title, body) in enumerate(_sections(text), start=1):
+    for number, (title, body) in enumerate(_sections(text, doc_name), start=1):
         for start in range(0, len(body), max_chars - overlap):
             chunks.append(
                 KnowledgeChunk(
