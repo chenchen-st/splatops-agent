@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from splatops.api.app import create_app
+from splatops.rag.hybrid import HashEmbedder
 
 
 SAMPLE_DIR = Path(__file__).resolve().parents[1] / "data" / "sample_runs"
@@ -23,9 +24,19 @@ def database_url(tmp_path: Path) -> str:
     return f"sqlite:///{tmp_path / 'data' / 'runtime' / 'test.db'}"
 
 
+def api_client(database_url: str, qdrant_location: Path | str = ":memory:") -> TestClient:
+    app = create_app(
+        database_url,
+        knowledge_dir=SAMPLE_DIR.parent / "knowledge_base",
+        qdrant_location=qdrant_location,
+        embedder=HashEmbedder(),
+    )
+    return TestClient(app)
+
+
 @pytest.fixture
 def client(database_url):
-    with TestClient(create_app(database_url)) as client:
+    with api_client(database_url) as client:
         yield client
 
 
@@ -62,7 +73,7 @@ def test_invalid_experiment_returns_422(client):
 
 
 def test_comparisons_persist_and_filter(database_url):
-    with TestClient(create_app(database_url)) as client:
+    with api_client(database_url) as client:
         for exp_id in (BASELINE, SPECULAR):
             assert client.post("/experiments", json=sample(exp_id)).status_code == 200
         same = client.post("/comparisons", json={"baseline_id": BASELINE, "current_id": BASELINE})
@@ -80,7 +91,7 @@ def test_comparisons_persist_and_filter(database_url):
         assert anomaly["avg_psnr_diff"] == -0.85
         assert [view["view_id"] for view in anomaly["worst_regressions"]] == ["view_04"]
 
-    with TestClient(create_app(database_url)) as reopened:
+    with api_client(database_url) as reopened:
         assert reopened.get("/comparisons").json() == [anomaly, normal]
         assert reopened.get("/comparisons", params={"only_anomalies": "true"}).json() == [anomaly]
 
@@ -132,6 +143,67 @@ def test_import_sample_runs(database_url, tmp_path):
     ]
     result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", check=True)
     assert "成功 3" in result.stdout and "失败 0" in result.stdout
-    with TestClient(create_app(database_url)) as client:
+    with api_client(database_url) as client:
         stored = client.get("/experiments").json()
     assert {run["exp_id"] for run in stored} == {BASELINE, SPECULAR, "gear_colmap_drift_v3"}
+
+
+def test_search_knowledge_runbook(client):
+    params = {"query": "COLMAP 位姿漂移 重影", "top_k": 1}
+    response = client.get("/knowledge/search", params=params)
+    assert response.status_code == 200
+    hit, = response.json()
+    assert hit["doc_name"] == "02_geometry_colmap_and_training_stability.md"
+    assert "COLMAP 位姿漂移" in hit["section_title"]
+    assert hit["chunk_id"] and hit["content"]
+    assert hit["score"] > 0
+    assert hit["bm25_rank"] == hit["vector_rank"] == 1
+
+
+@pytest.mark.parametrize("params", [
+    {"query": "明天杭州天气怎么样"},
+    {"query": "  "},
+    {"query": "COLMAP", "top_k": 0},
+    {"query": "COLMAP", "top_k": -1},
+])
+def test_search_knowledge_empty_results(client, params):
+    response = client.get("/knowledge/search", params=params)
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_upload_knowledge_persists_after_restart(database_url, tmp_path):
+    location = tmp_path / "qdrant"
+    params = {"query": "校准参数 calibration_probe", "top_k": 1}
+    content = "## 相机校准\n校准参数 calibration_probe".encode("utf-8")
+    with api_client(database_url, location) as client:
+        response = client.post("/knowledge/upload", files={"file": ("notes.md", content)})
+        assert response.status_code == 200
+        assert response.json() == {"doc_name": "notes.md", "chunks_indexed": 1}
+        hit, = client.get("/knowledge/search", params=params).json()
+        assert hit["doc_name"] == "notes.md"
+        assert hit["section_title"] == "相机校准"
+        assert hit["bm25_rank"] == hit["vector_rank"] == 1
+
+    with api_client(database_url, location) as reopened:
+        stored, = reopened.get("/knowledge/search", params=params).json()
+        assert stored["chunk_id"] == hit["chunk_id"]
+        assert stored["bm25_rank"] == stored["vector_rank"] == 1
+
+
+def test_upload_knowledge_accepts_uppercase_text_with_bom(client):
+    files = {"file": ("notes.TXT", "相机校准 calibration_probe".encode("utf-8-sig"))}
+    response = client.post("/knowledge/upload", files=files)
+    assert response.status_code == 200
+    assert response.json() == {"doc_name": "notes.TXT", "chunks_indexed": 1}
+
+
+@pytest.mark.parametrize(("name", "content"), [
+    ("image.png", b"valid text"),
+    ("bad.md", b"\xff"),
+    ("empty.md", b""),
+    ("blank.txt", b"  \n\t"),
+])
+def test_upload_knowledge_rejects_invalid_files(client, name, content):
+    response = client.post("/knowledge/upload", files={"file": (name, content)})
+    assert response.status_code == 400
