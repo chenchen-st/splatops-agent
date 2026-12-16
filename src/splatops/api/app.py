@@ -1,11 +1,16 @@
 import json
 import os
-from contextlib import asynccontextmanager
+from contextlib import ExitStack, asynccontextmanager, closing
 from pathlib import Path
+from threading import Lock
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel, ValidationError
 
+from splatops.agent.diagnostic_graph import build_diagnostic_graph
+from splatops.agent.harness import SqliteCheckpointerStore
+from splatops.agent.llm import LLMClient, LazyAnthropicChatClient
+from splatops.api.diagnostics import router as diagnostics_router
 from splatops.domain.analyzer import compare_experiments
 from splatops.domain.models import ComparisonResult, ExperimentRun
 from splatops.rag.chunker import load_knowledge_dir
@@ -28,12 +33,14 @@ def create_app(
     knowledge_dir: Path | str = "data/knowledge_base",
     qdrant_location: Path | str = "data/runtime/qdrant",
     embedder: Embedder | None = None,
+    checkpoints_path: Path | str = "data/runtime/checkpoints.db",
+    reports_dir: Path | str = "reports",
+    llm: LLMClient | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        repo = ExperimentRepository(database_url)
-        app.state.repo = repo
-        try:
+        with ExitStack() as stack:
+            app.state.repo = stack.enter_context(closing(ExperimentRepository(database_url)))
             model = embedder
             if model is None:
                 use_hash = os.getenv("SPLATOPS_EMBEDDER", "fastembed").strip().lower() == "hash"
@@ -42,15 +49,17 @@ def create_app(
             if location != ":memory:" and not location.startswith(("http://", "https://")):
                 Path(location).mkdir(parents=True, exist_ok=True)
             chunks = load_knowledge_dir(Path(knowledge_dir))
-            app.state.search = HybridSearchService(chunks, model, location)
-            try:
-                yield
-            finally:
-                app.state.search.close()
-        finally:
-            repo.close()
+            app.state.search = stack.enter_context(closing(HybridSearchService(chunks, model, location)))
+            checkpoints = stack.enter_context(SqliteCheckpointerStore(checkpoints_path))
+            app.state.approval_lock = Lock()
+            app.state.diagnostic_graph = build_diagnostic_graph(
+                app.state.repo, app.state.search, llm if llm is not None else LazyAnthropicChatClient(),
+                checkpointer=checkpoints.saver, reports_dir=reports_dir,
+            )
+            yield
 
     app = FastAPI(title="SplatOps", lifespan=lifespan)
+    app.include_router(diagnostics_router)
 
     def require_experiment(exp_id: str) -> ExperimentRun:
         run = app.state.repo.get_experiment(exp_id)

@@ -1,7 +1,10 @@
 import os
 from dataclasses import dataclass
+from threading import Lock
 from time import perf_counter
 from typing import Callable, Protocol
+
+from dotenv import load_dotenv
 
 
 @dataclass
@@ -42,6 +45,22 @@ class AnthropicChatClient:
         if isinstance(text, list):
             text = "".join(b if isinstance(b, str) else b.get("text", "") for b in text)
         return LLMReply(text, usage.get("input_tokens", 0), usage.get("output_tokens", 0), latency)
+
+
+class LazyAnthropicChatClient:
+    def __init__(self):
+        self._client: AnthropicChatClient | None = None
+        self._lock = Lock()
+
+    def complete(self, system_prompt: str, user_prompt: str) -> LLMReply:
+        with self._lock:
+            if self._client is None:
+                load_dotenv()
+                missing = [k for k in ("MODEL_ID", "ANTHROPIC_API_KEY") if not os.getenv(k, "").strip()]
+                if missing:
+                    raise RuntimeError("无法调用诊断模型，请配置 " + "、".join(missing))
+                self._client = AnthropicChatClient()
+        return self._client.complete(system_prompt, user_prompt)
 
 
 class FakeLLMClient:
