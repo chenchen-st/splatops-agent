@@ -1,13 +1,16 @@
 from operator import add
+from pathlib import Path
 from typing import Annotated, Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import interrupt
 
 from splatops.domain.analyzer import compare_experiments
 from splatops.domain.models import ComparisonResult, ExperimentRun
 from splatops.rag.hybrid import HybridSearchService, SearchHit
 from splatops.repositories.experiment_repo import ExperimentRepository
 
+from .harness import default_report_filename, safe_report_path
 from .llm import LLMClient
 
 
@@ -24,6 +27,9 @@ class DiagnosticState(TypedDict, total=False):
     report: str
     citations: list[str]
     status: Literal["passed", "diagnosed", "needs_review", "insufficient_knowledge"]
+    export_status: Literal["not_applicable", "exported", "rejected"]
+    exported_path: str | None
+    review_comment: str
     llm_calls: Annotated[int, add]
     total_tokens: Annotated[int, add]
     trace: Annotated[list[str], add]
@@ -44,7 +50,8 @@ def _metrics(result: ComparisonResult) -> str:
 
 
 def build_diagnostic_graph(
-    repo: ExperimentRepository, search_service: HybridSearchService, llm: LLMClient, max_retries: int = 2
+    repo: ExperimentRepository, search_service: HybridSearchService, llm: LLMClient, max_retries: int = 2,
+    checkpointer=None, reports_dir: Path | str = "reports",
 ):
     if max_retries < 0:
         raise ValueError("max_retries 不能为负数")
@@ -68,6 +75,7 @@ def build_diagnostic_graph(
         terms = [symptoms.get(r.partition(" ")[0], r) for r in result.anomaly_reasons]
         query = " ".join([*terms, *result.changed_hyperparams]) if result.has_anomaly else ""
         return {"comparison": result, "top_k": top_k, "query": query, "retry_count": 0,
+                "export_status": "not_applicable", "exported_path": None, "review_comment": "",
                 "hits": [], "citations": [], "trace": ["compare"]}
 
     def route_after_compare(state: DiagnosticState) -> Literal["retrieve_rag", "pass_report"]:
@@ -121,6 +129,31 @@ def build_diagnostic_graph(
         return {"report": state["report"] + notice + "\n".join(sources),
                 "citations": sources, "status": "needs_review", "trace": ["verify"]}
 
+    def approve_export(state: DiagnosticState):
+        proposed = default_report_filename(state["baseline_id"], state["current_id"])
+        # 恢复时会从节点开头重跑，所有文件操作都放在审批通过之后。
+        review = interrupt({
+            "baseline_id": state["baseline_id"], "current_id": state["current_id"],
+            "status": state["status"], "citations": state["citations"],
+            "proposed_filename": proposed, "report": state["report"],
+        })
+        if not isinstance(review, dict) or not isinstance(review.get("approved"), bool):
+            raise ValueError("审批结果 approved 必须是布尔值")
+        action = {"review_comment": review.get("comment", ""), "trace": ["approve_export"]}
+        if not review["approved"]:
+            return {**action, "export_status": "rejected", "exported_path": None}
+
+        path = safe_report_path(reports_dir, review.get("filename", proposed))
+        result = _comparison(state)
+        reasons = "\n".join(f"- {reason}" for reason in result.anomaly_reasons)
+        sources = "\n".join(f"- {tag}" for tag in state["citations"])
+        markdown = (f"# 3DGS 实验诊断报告\n\n诊断状态：{state['status']}\n\n"
+                    f"## 对比指标\n\n{_metrics(result)}\n\n{reasons}\n\n"
+                    f"## 诊断正文\n\n{state['report']}\n\n## 出处\n\n{sources}\n")
+        with path.open("x", encoding="utf-8") as file:
+            file.write(markdown)
+        return {**action, "export_status": "exported", "exported_path": str(path)}
+
     graph = StateGraph(DiagnosticState)
     for node in (compare, pass_report, retrieve_rag, rewrite_query, refuse_report, diagnose, verify):
         graph.add_node(node)
@@ -131,5 +164,10 @@ def build_diagnostic_graph(
     graph.add_edge("rewrite_query", "retrieve_rag")
     graph.add_edge("refuse_report", END)
     graph.add_edge("diagnose", "verify")
-    graph.add_edge("verify", END)
-    return graph.compile()
+    if checkpointer is None:
+        graph.add_edge("verify", END)
+    else:
+        graph.add_node(approve_export)
+        graph.add_edge("verify", "approve_export")
+        graph.add_edge("approve_export", END)
+    return graph.compile(checkpointer=checkpointer)
