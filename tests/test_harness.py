@@ -58,7 +58,7 @@ def test_resume_after_restart_exports_without_repeating_diagnosis(tmp_path, repo
         assert graph.get_state(cfg).next == ("approve_export",)
         assert paused["__interrupt__"][0].value == {
             **ANOMALY, "status": "diagnosed", "citations": [SOURCE],
-            "proposed_filename": filename, "report": REPORT,
+            "proposed_filename": filename, "report": REPORT, "revision_count": 0,
         }
         assert not reports.exists()
 
@@ -81,6 +81,36 @@ def test_resume_after_restart_exports_without_repeating_diagnosis(tmp_path, repo
     expected = (*ANOMALY.values(), "PSNR", "-0.85", "SSIM", "LPIPS", "view_04", "diagnosed", REPORT)
     assert all(s in text for s in expected)
     assert SOURCE in text.partition("## 出处")[2]
+
+
+def test_revision_with_no_new_matches_keeps_previous_evidence(graph, search, tmp_path):
+    cfg = config("t-fallback")
+    first = graph.invoke(ANOMALY, cfg)
+    feedback = "请更精简地总结一下"
+    assert search.search(feedback) == []
+    result = graph.invoke(Command(resume={"action": "revise", "feedback": feedback}), cfg)
+    assert result["query"] == result["human_feedback"] == result["attempted_queries"][-1] == feedback
+    assert result["export_status"] == "revising" and result["revision_count"] == 1
+    assert result["hits"] == first["hits"] and SOURCE in result["citations"]
+    assert result["trace"] == first["trace"] + ["approve_export", "retrieve_rag", "diagnose", "verify"]
+    assert result["__interrupt__"][0].value["status"] == "needs_review"
+    assert result["llm_calls"] == 2 and result["retry_count"] == 0
+    rejected = graph.invoke(Command(resume={"action": "reject"}), cfg)
+    assert rejected["export_status"] == "rejected" and not (tmp_path / "reports").exists()
+
+
+@pytest.mark.parametrize("review", [
+    {"action": "revise", "feedback": " \n "},
+    {"action": "revise", "feedback": 123},
+    {"action": "approve", "approved": False},
+    {"action": "approve", "approved": "false"},
+])
+def test_direct_resume_rejects_invalid_review(graph, tmp_path, review):
+    cfg = config("t-bad-review")
+    graph.invoke(ANOMALY, cfg)
+    with pytest.raises(ValueError):
+        graph.invoke(Command(resume=review), cfg)
+    assert not (tmp_path / "reports").exists()
 
 
 def test_rejection_never_writes(graph, tmp_path):

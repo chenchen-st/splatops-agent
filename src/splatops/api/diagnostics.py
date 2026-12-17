@@ -1,10 +1,13 @@
 import json
+from typing import Literal, Self
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from langgraph.types import Command
-from pydantic import BaseModel, Field, StrictBool
+from pydantic import BaseModel, Field, StrictBool, model_validator
+
+from splatops.agent.diagnostic_graph import resolve_review_action
 
 router = APIRouter(prefix="/diagnostics", tags=["diagnostics"])
 
@@ -17,9 +20,16 @@ class DiagnosticRequest(BaseModel):
 
 
 class ApprovalRequest(BaseModel):
-    approved: StrictBool
+    action: Literal["approve", "reject", "revise"] | None = None
+    approved: StrictBool | None = None
     filename: str | None = None
     comment: str = ""
+    feedback: str = ""
+
+    @model_validator(mode="after")
+    def validate_review(self) -> Self:
+        resolve_review_action(self.action, self.approved, self.feedback)
+        return self
 
 
 class DiagnosticResponse(BaseModel):
@@ -29,6 +39,7 @@ class DiagnosticResponse(BaseModel):
     export_status: str
     exported_path: str | None = None
     review_comment: str = ""
+    revision_count: int = 0
     report: str = ""
     citations: list[str] = Field(default_factory=list)
     trace: list[str] = Field(default_factory=list)
@@ -106,10 +117,12 @@ def approve_diagnostic(thread_id: str, body: ApprovalRequest, request: Request) 
             raise HTTPException(409, "该会话当前没有待审批的报告")
         try:
             state = graph.invoke(Command(resume=body.model_dump(exclude_none=True)), config)
-        except (ValueError, FileExistsError) as err:
-            # 清除失败的恢复输入，重新停在审批点，允许用户修正文件名。
-            graph.update_state(config, {}, as_node="verify")
-            graph.invoke(None, config)
+        except (ValueError, FileExistsError, RuntimeError) as err:
+            # 从提交前的检查点恢复，避免失败的修订污染旧证据、计数和执行轨迹。
+            restored = graph.update_state(snapshot.config, {}, as_node="verify")
+            graph.invoke(None, restored)
+            if isinstance(err, RuntimeError):
+                raise HTTPException(503, str(err)) from err
             if isinstance(err, FileExistsError):
                 raise HTTPException(409, "报告文件已存在，请更换文件名") from err
             raise HTTPException(422, str(err)) from err
