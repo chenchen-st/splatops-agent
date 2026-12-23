@@ -1,0 +1,4637 @@
+{
+  "metadata": {
+    "baseline": "v0.4.1",
+    "model": "BAAI/bge-small-zh-v1.5",
+    "model_sha256": {
+      "config.json": "9088751d39abbf86ec3d19ffca92ad62ad19075f7e59712e6c71217fa125d1d3",
+      "model_optimized.onnx": "1294ea4b6331115a353d81f96b85e8c8d7fdcc284453d5b2fab5b016230aad38",
+      "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "tokenizer.json": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26",
+      "tokenizer_config.json": "e6f3b96db926a37d4039995fbf5ad17de158dfb8f6343d607e4dbaad18d75f5a"
+    },
+    "source_sha256": {
+      "eval/benchmark_50.json": "109def3980b60837d6ffe2afbd152a9a7305f73d22c6329e269a3efc0029b4e2",
+      "scripts/run_eval.py": "0ad852bb1f628df7eeea457aec68d3feaea229065a2764ff1a9470864244b420",
+      "data/knowledge_base/01_photometric_and_view_artifacts.md": "546879bf10dc290e7af1cbee62ce0f7c16b429057854c3b6541d594b68709002",
+      "data/knowledge_base/02_geometry_colmap_and_training_stability.md": "ea4b58b37dcb4d9e1d75022c84a59b132fdfd74537fd9905bea86fc337329245",
+      "data/knowledge_base/03_vram_and_edge_deployment.md": "146f22c221f9c9a65a92c7ce0916644fee408011f17e2b8dd41f466adf36a84b",
+      "data/sample_runs/gear_baseline_v1.json": "d33656c150b1061f76d8eaaba0f22740f758ac5a74968854c3160622f2f44888",
+      "data/sample_runs/gear_colmap_drift_v3.json": "09868fb2ff482d89d30d7c920186d02383d4418306b08427d0b4adabe9a4ac99",
+      "data/sample_runs/gear_specular_v2.json": "ae182803ce22bfd5ca14a613d846e65486e2b1a32fc9002a9bf74a573e27e202",
+      "src/splatops/rag/bm25.py": "61caf23bfc27c45889fd4d9187a62d19daf5e27e6adfd33aa3debb017b93cf92",
+      "src/splatops/rag/chunker.py": "12e9e3bf7be281928bc6c19480b43c04b1c8e2e49e03a945413a736632b8c302",
+      "src/splatops/rag/hybrid.py": "fae2495764377aa4522ef7baa1b9acf347b0081b9c632e2c4f0f47a189cadab2",
+      "src/splatops/agent/diagnostic_graph.py": "e1968bd4fd86bd060cd80f0d28c03f6a6e8099593b07c1748c0d105456866fcc",
+      "src/splatops/agent/llm.py": "37f53c9d056716a167cfca7f85560fd1ee7e1c2215604bed95e9e89fda332f53",
+      "src/splatops/agent/harness.py": "0b6d16251ccdc41bfb46a355f9bbf780bcc02b8f72f8aa68cbaecf3580571fec",
+      "src/splatops/domain/analyzer.py": "ddd647042694b427008853953a93f46d30dc2dd18a007113d5861ea5b77e6569",
+      "src/splatops/domain/models.py": "3704c4ed630af6ae51118e059de7626252fe854c5dcb22b3e0693e128e5da00a",
+      "src/splatops/api/diagnostics.py": "5116bab77582b93a3dee346efefd3b21de5e4deee765f72321e820c9f8022c65",
+      "src/splatops/repositories/database.py": "753ee6945187bcebb75329ed79b4481c2a8e2217d18757909f7969dc113de1c5",
+      "src/splatops/repositories/experiment_repo.py": "f7380bcaeffd452dcc46ddc26319c89cf74f88a8ad2bc7f6c64f82fce3c3910e",
+      "src/splatops/eval/metrics.py": "ba2a6d6c164a3f2cbe5ce7752844dc0ada6978ad5507bee168bb69b4ccabf741",
+      "src/splatops/eval/workflows.py": "90d7a81a6eb9a2c5e9e4164bf792c95fbc8e36813502d32689768e0a248f2f82"
+    },
+    "python": "3.12.14",
+    "platform": "Windows",
+    "packages": {
+      "fastembed": "0.9.1",
+      "onnxruntime": "1.32.0",
+      "tokenizers": "0.23.3",
+      "numpy": "2.5.5",
+      "qdrant-client": "1.20.0",
+      "rank-bm25": "0.2.2",
+      "fastapi": "0.165.2",
+      "langgraph": "1.3.3",
+      "langgraph-checkpoint-sqlite": "3.2.0",
+      "pydantic": "2.14.4",
+      "sqlalchemy": "2.1.10"
+    },
+    "chunks": 22,
+    "sections": 14,
+    "top_k": 3,
+    "qdrant": ":memory:",
+    "hybrid_min_score": 0.28,
+    "timing": {
+      "warmups_per_mode": 1,
+      "calls_per_query": 3,
+      "unit": "ms",
+      "scope": "search only, arithmetic mean over all queries including refusals"
+    },
+    "workflow": {
+      "llm": "FakeLLMClient",
+      "search": "fixed public chunks",
+      "max_retries": 2
+    }
+  },
+  "retrieval": {
+    "bm25": {
+      "label": "BM25 Only",
+      "summary": {
+        "dev": {
+          "retrieval_count": 10,
+          "refusal_count": 4,
+          "recall_at_k": 0.9,
+          "mrr_at_k": 0.8,
+          "mean_unique_sections": 2.2,
+          "unique_section_ratio": 0.8666666666666666,
+          "section_duplication_rate": 0.13333333333333333,
+          "queries_with_duplicates_rate": 0.4,
+          "refusal_accuracy": 0.5,
+          "mean_latency_ms": 0.14669761904761905
+        },
+        "test": {
+          "retrieval_count": 15,
+          "refusal_count": 6,
+          "recall_at_k": 0.9333333333333333,
+          "mrr_at_k": 0.9,
+          "mean_unique_sections": 2.4,
+          "unique_section_ratio": 0.8444444444444444,
+          "section_duplication_rate": 0.15555555555555553,
+          "queries_with_duplicates_rate": 0.4666666666666667,
+          "refusal_accuracy": 0.3333333333333333,
+          "mean_latency_ms": 0.18694920634920636
+        },
+        "overall": {
+          "retrieval_count": 25,
+          "refusal_count": 10,
+          "recall_at_k": 0.92,
+          "mrr_at_k": 0.86,
+          "mean_unique_sections": 2.32,
+          "unique_section_ratio": 0.8533333333333333,
+          "section_duplication_rate": 0.14666666666666667,
+          "queries_with_duplicates_rate": 0.44,
+          "refusal_accuracy": 0.4,
+          "mean_latency_ms": 0.17084857142857143
+        }
+      },
+      "cases": [
+        {
+          "id": "R01",
+          "split": "dev",
+          "query": "电脑显存爆了跑不动了怎么办",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 2.296906447416121,
+              "bm25_rank": 1,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.12226666666666668
+        },
+        {
+          "id": "R02",
+          "split": "dev",
+          "query": "sh_degree 和 densify_grad_threshold 怎么调才能减轻金属表面的浮尘？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "高反光金属表面浮尘与局部视角 PSNR 暴跌"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 16.713904162191795,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 12.475248093406874,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:4:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）",
+              "score": 2.37939051902551,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.14233333333333334
+        },
+        {
+          "id": "R03",
+          "split": "dev",
+          "query": "COLMAP 位姿漂移，墙角有重影，所有视角 PSNR 都掉了",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 11.919200961483662,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 11.287878276904923,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 3.9714118366915363,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.21893333333333334
+        },
+        {
+          "id": "R04",
+          "split": "dev",
+          "query": "我绕着拍了一圈，白纸一会黄一会蓝，拼起来还有色块，怎么补救？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "多视角自动曝光与白平衡漂移导致的色偏和边界伪影"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:2:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "多视角自动曝光与白平衡漂移导致的色偏和边界伪影",
+              "score": 2.2654921809823465,
+              "bm25_rank": 1,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.20113333333333333
+        },
+        {
+          "id": "R05",
+          "split": "dev",
+          "query": "spatial_lr_scale、scaling_lr 和 rotation_lr 的尺度不配套会导致什么？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "训练发散、NaN Loss 与学习率尺度失配"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 8.515367907640385,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:2:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "相机未去畸变与内参模型错配导致的边缘视角拉丝",
+              "score": 3.202665770396668,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:4:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "无纹理大平面与天空区域的空洞及漂浮云",
+              "score": 2.2531657669393685,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.17803333333333335
+        },
+        {
+          "id": "R06",
+          "split": "dev",
+          "query": "远处栏杆的细线糊成一片，LPIPS 上升，和输入分辨率有关系吗？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "薄结构与高频纹理发虚导致 LPIPS 恶化"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 7.343488839854878,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 7.328596365666694,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 5.512216198279866,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.18246666666666667
+        },
+        {
+          "id": "R07",
+          "split": "dev",
+          "query": "densify_until_iter 和 opacity_reset_interval 的先后关系怎么检查？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 5.57775011839907,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 2.9070210469561513,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 1.0579915396129935,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.09883333333333333
+        },
+        {
+          "id": "R08",
+          "split": "dev",
+          "query": "隔着玻璃看后面的字，换个角度就变成两行了，为什么？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "透明与半透明材质重建失真"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 4.309245129835527,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 3.494569393075327,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 1.8151511308346056,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.16186666666666666
+        },
+        {
+          "id": "R09",
+          "split": "dev",
+          "query": "同一个模型在边缘端 FPS 变低，怎么区分 Overdraw 和 SH 带宽瓶颈？",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "边缘端与上位机推理帧率 FPS 下降排查"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 16.87583047982939,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 9.048169793660756,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 6.362523468354396,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.16313333333333335
+        },
+        {
+          "id": "R10",
+          "split": "dev",
+          "query": "训练相机 PSNR 越来越高，留出的相机却更差，怎么检查视角覆盖？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 11.348080014017196,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 6.450146500550099,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:2:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "相机未去畸变与内参模型错配导致的边缘视角拉丝",
+              "score": 6.434505999743276,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.18026666666666666
+        },
+        {
+          "id": "R11",
+          "split": "test",
+          "query": "抛光零件转到亮斑那边突然冒出一堆小白点，其他角度挺清楚，问题在哪？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "高反光金属表面浮尘与局部视角 PSNR 暴跌"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 7.339981517013464,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 4.1120575782507265,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 2.7092648993174673,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.22803333333333334
+        },
+        {
+          "id": "R12",
+          "split": "test",
+          "query": "不同照片中灰卡亮度和颜色同时漂，后续采集要锁 AE 和 AWB 吗？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "多视角自动曝光与白平衡漂移导致的色偏和边界伪影"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:2:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "多视角自动曝光与白平衡漂移导致的色偏和边界伪影",
+              "score": 16.23160683360177,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 4.031031102332607,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 3.774122136308415,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.19243333333333335
+        },
+        {
+          "id": "R13",
+          "split": "test",
+          "query": "细网格重建时如何联调 percent_dense 和 position_lr_init？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "薄结构与高频纹理发虚导致 LPIPS 恶化"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 8.147342736683274,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 2.9208475058093484,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 2.369180976869977,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.10933333333333332
+        },
+        {
+          "id": "R14",
+          "split": "test",
+          "query": "白墙上有破洞，天上还飘着几团脏东西，第一步查什么？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "无纹理大平面与天空区域的空洞及漂浮云"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 2.453397728454592,
+              "bm25_rank": 1,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.16143333333333335
+        },
+        {
+          "id": "R15",
+          "split": "test",
+          "query": "半透明的两层材料转动时前后跳变，和 alpha blending 的深度排序有关吗？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "透明与半透明材质重建失真"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 22.8635896429253,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:4:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "无纹理大平面与天空区域的空洞及漂浮云",
+              "score": 8.57172565139673,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 4.3960037398011504,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.23003333333333334
+        },
+        {
+          "id": "R16",
+          "split": "test",
+          "query": "重复窗格匹配错了，reprojection_error 在一段相机轨迹上变大，需要重新配准吗？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 16.733743330213102,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 8.703277573086043,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 6.362259394871984,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.27
+        },
+        {
+          "id": "R17",
+          "split": "test",
+          "query": "OPENCV 内参直接当 PINHOLE 用，画面中心还好，四角的直线被拉长了",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "相机未去畸变与内参模型错配导致的边缘视角拉丝"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:2:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "相机未去畸变与内参模型错配导致的边缘视角拉丝",
+              "score": 15.58364404017194,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:4:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "无纹理大平面与天空区域的空洞及漂浮云",
+              "score": 3.04147968990969,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 2.726191927497861,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.2957
+        },
+        {
+          "id": "R18",
+          "split": "test",
+          "query": "换了场景尺度后 loss 变成 NaN，position_lr_max_steps 应该和什么一起检查？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "训练发散、NaN Loss 与学习率尺度失配"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 13.16659662535294,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 6.675583413323723,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 2.980623786909934,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.16476666666666664
+        },
+        {
+          "id": "R19",
+          "split": "test",
+          "query": "每隔一阵画面就发灰，最后一次清掉不透明度以后到训练结束都没恢复，怎么排查？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 15.429335683896586,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 12.288275198011226,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 6.3520724560960655,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.2717333333333333
+        },
+        {
+          "id": "R20",
+          "split": "test",
+          "query": "从拍过的角度看很清晰，绕到物体背面就一塌糊涂，继续多练几轮有用吗？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 12.14263255028982,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 4.309245129835527,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 1.8563363136661162,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.22416666666666665
+        },
+        {
+          "id": "R21",
+          "split": "test",
+          "query": "num_gaussians 与 peak_vram_mb 同步猛增，min_opacity 能控制点数吗？",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 9.203835328668262,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 2.805995574532836,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 2.691051294069592,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.10876666666666668
+        },
+        {
+          "id": "R22",
+          "split": "test",
+          "query": "高斯数量没变，换成原图后只在反向传播时 OOM，降低 resolution 能帮忙吗？",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 17.677776345586633,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 6.525872294051309,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 5.9269406071442345,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.2024
+        },
+        {
+          "id": "R23",
+          "split": "test",
+          "query": "小板子上看模型，镜头一推近就卡，拉远又顺畅，怎么定位渲染耗时？",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "边缘端与上位机推理帧率 FPS 下降排查"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:2:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "相机未去畸变与内参模型错配导致的边缘视角拉丝",
+              "score": 6.539714227636226,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 3.898622104846118,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 3.521521483903117,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.2975333333333333
+        },
+        {
+          "id": "R24",
+          "split": "test",
+          "query": "压缩后峰值显存降了很多，PSNR 几乎不变但 SSIM 降了、LPIPS 升了，能验收吗？",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:4:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）",
+              "score": 8.76680461432126,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:4:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）",
+              "score": 5.5554976043686715,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 2.8933805345430206,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.21453333333333335
+        },
+        {
+          "id": "R25",
+          "split": "test",
+          "query": "执行 image_undistorter 后又裁剪缩放了图像，要如何同步焦距与主点？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "相机未去畸变与内参模型错配导致的边缘视角拉丝"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:2:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "相机未去畸变与内参模型错配导致的边缘视角拉丝",
+              "score": 18.437132905113778,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 2.8333442116695813,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:2:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "多视角自动曝光与白平衡漂移导致的色偏和边界伪影",
+              "score": 2.383143565959802,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.17406666666666665
+        },
+        {
+          "id": "N01",
+          "split": "dev",
+          "query": "明天杭州天气怎么样",
+          "expected": null,
+          "hits": [],
+          "latency_ms": 0.0772
+        },
+        {
+          "id": "N02",
+          "split": "dev",
+          "query": "Python 的两个字典怎么合并？",
+          "expected": null,
+          "hits": [],
+          "latency_ms": 0.08046666666666667
+        },
+        {
+          "id": "N03",
+          "split": "dev",
+          "query": "3DGS 导出的 PLY 文件每个字段的二进制布局是什么？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 3.7371974368319414,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 2.369180976869977,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 1.5483034504154047,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.15693333333333334
+        },
+        {
+          "id": "N04",
+          "split": "dev",
+          "query": "如何把 COLMAP 编译成 Windows 可执行文件？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 4.423266359551701,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 3.7243459923616675,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 1.5416024496682355,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.0899
+        },
+        {
+          "id": "N05",
+          "split": "test",
+          "query": "给我推荐一道简单的晚饭",
+          "expected": null,
+          "hits": [],
+          "latency_ms": 0.08536666666666667
+        },
+        {
+          "id": "N06",
+          "split": "test",
+          "query": "为什么一年里有的月份只有三十天？",
+          "expected": null,
+          "hits": [],
+          "latency_ms": 0.1175
+        },
+        {
+          "id": "N07",
+          "split": "test",
+          "query": "如何给 PostgreSQL 数据库做增量备份？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 2.726191927497861,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 2.453397728454592,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 1.838090087320697,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.08846666666666667
+        },
+        {
+          "id": "N08",
+          "split": "test",
+          "query": "浏览器里跨域请求失败应该配置哪些响应头？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 1.872266732567661,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 1.8151511308346056,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 1.7409870234170142,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.15273333333333333
+        },
+        {
+          "id": "N09",
+          "split": "test",
+          "query": "3DGS 项目的开源许可证允许商业再分发吗？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 2.389688434231679,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 2.369180976869977,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 2.2717061023930407,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.13416666666666666
+        },
+        {
+          "id": "N10",
+          "split": "test",
+          "query": "怎样给动态人物的高斯点绑定骨骼做实时动作驱动？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:4:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）",
+              "score": 3.0281156449075777,
+              "bm25_rank": 1,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 1.6040694410552108,
+              "bm25_rank": 2,
+              "vector_rank": null
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 1.588504701377543,
+              "bm25_rank": 3,
+              "vector_rank": null
+            }
+          ],
+          "latency_ms": 0.20276666666666665
+        }
+      ]
+    },
+    "vector": {
+      "label": "Vector Only (BGE)",
+      "summary": {
+        "dev": {
+          "retrieval_count": 10,
+          "refusal_count": 4,
+          "recall_at_k": 0.8,
+          "mrr_at_k": 0.6833333333333333,
+          "mean_unique_sections": 2.3,
+          "unique_section_ratio": 0.7666666666666666,
+          "section_duplication_rate": 0.2333333333333333,
+          "queries_with_duplicates_rate": 0.7,
+          "refusal_accuracy": 0.0,
+          "mean_latency_ms": 3.0632904761904762
+        },
+        "test": {
+          "retrieval_count": 15,
+          "refusal_count": 6,
+          "recall_at_k": 0.9333333333333333,
+          "mrr_at_k": 0.9,
+          "mean_unique_sections": 2.6666666666666665,
+          "unique_section_ratio": 0.888888888888889,
+          "section_duplication_rate": 0.1111111111111111,
+          "queries_with_duplicates_rate": 0.3333333333333333,
+          "refusal_accuracy": 0.0,
+          "mean_latency_ms": 3.433760317460317
+        },
+        "overall": {
+          "retrieval_count": 25,
+          "refusal_count": 10,
+          "recall_at_k": 0.88,
+          "mrr_at_k": 0.8133333333333332,
+          "mean_unique_sections": 2.52,
+          "unique_section_ratio": 0.84,
+          "section_duplication_rate": 0.16,
+          "queries_with_duplicates_rate": 0.48,
+          "refusal_accuracy": 0.0,
+          "mean_latency_ms": 3.285572380952381
+        }
+      },
+      "cases": [
+        {
+          "id": "R01",
+          "split": "dev",
+          "query": "电脑显存爆了跑不动了怎么办",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:4:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）",
+              "score": 0.6492142510257809,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:4:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）",
+              "score": 0.6270897522581557,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.5356078417750955,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 2.8478666666666665
+        },
+        {
+          "id": "R02",
+          "split": "dev",
+          "query": "sh_degree 和 densify_grad_threshold 怎么调才能减轻金属表面的浮尘？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "高反光金属表面浮尘与局部视角 PSNR 暴跌"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 0.6146532699470737,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 0.6059983902223878,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.5473368436941359,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 2.9845666666666664
+        },
+        {
+          "id": "R03",
+          "split": "dev",
+          "query": "COLMAP 位姿漂移，墙角有重影，所有视角 PSNR 都掉了",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 0.6944508924473867,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 0.6733370695857654,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 0.5295685585431656,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 2.7143333333333337
+        },
+        {
+          "id": "R04",
+          "split": "dev",
+          "query": "我绕着拍了一圈，白纸一会黄一会蓝，拼起来还有色块，怎么补救？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "多视角自动曝光与白平衡漂移导致的色偏和边界伪影"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:2:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "多视角自动曝光与白平衡漂移导致的色偏和边界伪影",
+              "score": 0.5874639786276643,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.50585917124111,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 0.4899166649290908,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.3063666666666665
+        },
+        {
+          "id": "R05",
+          "split": "dev",
+          "query": "spatial_lr_scale、scaling_lr 和 rotation_lr 的尺度不配套会导致什么？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "训练发散、NaN Loss 与学习率尺度失配"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.5303979377796404,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.5197408359995528,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.5190476091843799,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.0306
+        },
+        {
+          "id": "R06",
+          "split": "dev",
+          "query": "远处栏杆的细线糊成一片，LPIPS 上升，和输入分辨率有关系吗？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "薄结构与高频纹理发虚导致 LPIPS 恶化"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.5784639897030743,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.5633949578476751,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.5629517747193207,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.5133333333333336
+        },
+        {
+          "id": "R07",
+          "split": "dev",
+          "query": "densify_until_iter 和 opacity_reset_interval 的先后关系怎么检查？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.5904687819198476,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 0.5718302842981289,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.5561276697750431,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.1052333333333335
+        },
+        {
+          "id": "R08",
+          "split": "dev",
+          "query": "隔着玻璃看后面的字，换个角度就变成两行了，为什么？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "透明与半透明材质重建失真"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 0.48609588793710196,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 0.4855730297642096,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.45486922399635193,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 2.7565
+        },
+        {
+          "id": "R09",
+          "split": "dev",
+          "query": "同一个模型在边缘端 FPS 变低，怎么区分 Overdraw 和 SH 带宽瓶颈？",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "边缘端与上位机推理帧率 FPS 下降排查"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.6163253964932045,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.5994193182608957,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.5875859312927922,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.0660333333333334
+        },
+        {
+          "id": "R10",
+          "split": "dev",
+          "query": "训练相机 PSNR 越来越高，留出的相机却更差，怎么检查视角覆盖？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 0.7399728191951044,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.6572346715820967,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 0.6511151918680053,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 2.9755
+        },
+        {
+          "id": "R11",
+          "split": "test",
+          "query": "抛光零件转到亮斑那边突然冒出一堆小白点，其他角度挺清楚，问题在哪？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "高反光金属表面浮尘与局部视角 PSNR 暴跌"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 0.6124960654760876,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 0.5699501717081168,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 0.5364893494588778,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 2.9070333333333336
+        },
+        {
+          "id": "R12",
+          "split": "test",
+          "query": "不同照片中灰卡亮度和颜色同时漂，后续采集要锁 AE 和 AWB 吗？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "多视角自动曝光与白平衡漂移导致的色偏和边界伪影"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:2:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "多视角自动曝光与白平衡漂移导致的色偏和边界伪影",
+              "score": 0.5829577581774879,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 0.5216039786732247,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.5178019312910825,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 2.6804333333333337
+        },
+        {
+          "id": "R13",
+          "split": "test",
+          "query": "细网格重建时如何联调 percent_dense 和 position_lr_init？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "薄结构与高频纹理发虚导致 LPIPS 恶化"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 0.5512087470218404,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.5353399520066832,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.5326930428677683,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.1416333333333335
+        },
+        {
+          "id": "R14",
+          "split": "test",
+          "query": "白墙上有破洞，天上还飘着几团脏东西，第一步查什么？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "无纹理大平面与天空区域的空洞及漂浮云"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:4:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "无纹理大平面与天空区域的空洞及漂浮云",
+              "score": 0.46631731658353787,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 0.4539485954141409,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.3952005312231276,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 2.9378666666666664
+        },
+        {
+          "id": "R15",
+          "split": "test",
+          "query": "半透明的两层材料转动时前后跳变，和 alpha blending 的深度排序有关吗？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "透明与半透明材质重建失真"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 0.6184406556180572,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 0.5074942359580089,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.5017494404443088,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 2.9169333333333336
+        },
+        {
+          "id": "R16",
+          "split": "test",
+          "query": "重复窗格匹配错了，reprojection_error 在一段相机轨迹上变大，需要重新配准吗？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 0.6812393504721359,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 0.6507362891845709,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.6466680585840324,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.3791
+        },
+        {
+          "id": "R17",
+          "split": "test",
+          "query": "OPENCV 内参直接当 PINHOLE 用，画面中心还好，四角的直线被拉长了",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "相机未去畸变与内参模型错配导致的边缘视角拉丝"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:2:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "相机未去畸变与内参模型错配导致的边缘视角拉丝",
+              "score": 0.6124207486431237,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.5982196204980875,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:2:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "多视角自动曝光与白平衡漂移导致的色偏和边界伪影",
+              "score": 0.5689012027084195,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.9581666666666666
+        },
+        {
+          "id": "R18",
+          "split": "test",
+          "query": "换了场景尺度后 loss 变成 NaN，position_lr_max_steps 应该和什么一起检查？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "训练发散、NaN Loss 与学习率尺度失配"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.6020359798860657,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.5997497583904732,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 0.5907391276939923,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 4.0806
+        },
+        {
+          "id": "R19",
+          "split": "test",
+          "query": "每隔一阵画面就发灰，最后一次清掉不透明度以后到训练结束都没恢复，怎么排查？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.6014113772345563,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 0.5684088584007324,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.5475208619782516,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 4.475233333333333
+        },
+        {
+          "id": "R20",
+          "split": "test",
+          "query": "从拍过的角度看很清晰，绕到物体背面就一塌糊涂，继续多练几轮有用吗？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 0.6540270661313432,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.6212891692527698,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.5836019810031257,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.8278
+        },
+        {
+          "id": "R21",
+          "split": "test",
+          "query": "num_gaussians 与 peak_vram_mb 同步猛增，min_opacity 能控制点数吗？",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 0.5778538646383731,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.5493047322146344,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 0.5444436770117416,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.5585666666666667
+        },
+        {
+          "id": "R22",
+          "split": "test",
+          "query": "高斯数量没变，换成原图后只在反向传播时 OOM，降低 resolution 能帮忙吗？",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.6289831999107345,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.6046253165489854,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.5911622830025483,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.6271333333333335
+        },
+        {
+          "id": "R23",
+          "split": "test",
+          "query": "小板子上看模型，镜头一推近就卡，拉远又顺畅，怎么定位渲染耗时？",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "边缘端与上位机推理帧率 FPS 下降排查"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.6187608506320701,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.618503637837473,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:2:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "多视角自动曝光与白平衡漂移导致的色偏和边界伪影",
+              "score": 0.6071594785535639,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.8072333333333335
+        },
+        {
+          "id": "R24",
+          "split": "test",
+          "query": "压缩后峰值显存降了很多，PSNR 几乎不变但 SSIM 降了、LPIPS 升了，能验收吗？",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:4:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）",
+              "score": 0.6523880063408174,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:4:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）",
+              "score": 0.6401524537845993,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 0.6238418394208407,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 4.078633333333333
+        },
+        {
+          "id": "R25",
+          "split": "test",
+          "query": "执行 image_undistorter 后又裁剪缩放了图像，要如何同步焦距与主点？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "相机未去畸变与内参模型错配导致的边缘视角拉丝"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:2:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "相机未去畸变与内参模型错配导致的边缘视角拉丝",
+              "score": 0.6492637194486828,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.6192208864426122,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.6168388202013463,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.1943333333333337
+        },
+        {
+          "id": "N01",
+          "split": "dev",
+          "query": "明天杭州天气怎么样",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:4:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "无纹理大平面与天空区域的空洞及漂浮云",
+              "score": 0.3388617548754155,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 0.2881745152895992,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.28575848023188594,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.3682333333333334
+        },
+        {
+          "id": "N02",
+          "split": "dev",
+          "query": "Python 的两个字典怎么合并？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.44089151638975177,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 0.39267085571197846,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.38676875989356174,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.2466
+        },
+        {
+          "id": "N03",
+          "split": "dev",
+          "query": "3DGS 导出的 PLY 文件每个字段的二进制布局是什么？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.4816461976260332,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.45354238357304766,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.4460995667651545,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.265
+        },
+        {
+          "id": "N04",
+          "split": "dev",
+          "query": "如何把 COLMAP 编译成 Windows 可执行文件？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.40715919180425886,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.40114726640973786,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.39431711084483434,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 2.7059
+        },
+        {
+          "id": "N05",
+          "split": "test",
+          "query": "给我推荐一道简单的晚饭",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:4:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "无纹理大平面与天空区域的空洞及漂浮云",
+              "score": 0.27449031153410586,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:2:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "多视角自动曝光与白平衡漂移导致的色偏和边界伪影",
+              "score": 0.2595781965780847,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.25885443972649524,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.0707666666666666
+        },
+        {
+          "id": "N06",
+          "split": "test",
+          "query": "为什么一年里有的月份只有三十天？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 0.4158559510793082,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 0.3713185696237376,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.3593678170083067,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.3177
+        },
+        {
+          "id": "N07",
+          "split": "test",
+          "query": "如何给 PostgreSQL 数据库做增量备份？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 0.5131745392619764,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.47999540428001647,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 0.4745524153532587,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.2399666666666667
+        },
+        {
+          "id": "N08",
+          "split": "test",
+          "query": "浏览器里跨域请求失败应该配置哪些响应头？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 0.49889095057688354,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.48800975224380394,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 0.48646003451331005,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.2726333333333333
+        },
+        {
+          "id": "N09",
+          "split": "test",
+          "query": "3DGS 项目的开源许可证允许商业再分发吗？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.37612886361021547,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.3739740715950138,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 0.3696573428978885,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.3189333333333333
+        },
+        {
+          "id": "N10",
+          "split": "test",
+          "query": "怎样给动态人物的高斯点绑定骨骼做实时动作驱动？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 0.4630166095516019,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 0.4539455711431676,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.4516381189368454,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 3.3182666666666667
+        }
+      ]
+    },
+    "hybrid": {
+      "label": "Current Hybrid",
+      "summary": {
+        "dev": {
+          "retrieval_count": 10,
+          "refusal_count": 4,
+          "recall_at_k": 0.9,
+          "mrr_at_k": 0.9,
+          "mean_unique_sections": 2.2,
+          "unique_section_ratio": 0.8333333333333334,
+          "section_duplication_rate": 0.16666666666666666,
+          "queries_with_duplicates_rate": 0.5,
+          "refusal_accuracy": 0.5,
+          "mean_latency_ms": 4.628276190476191
+        },
+        "test": {
+          "retrieval_count": 15,
+          "refusal_count": 6,
+          "recall_at_k": 0.9333333333333333,
+          "mrr_at_k": 0.9333333333333333,
+          "mean_unique_sections": 2.3333333333333335,
+          "unique_section_ratio": 0.8,
+          "section_duplication_rate": 0.13333333333333333,
+          "queries_with_duplicates_rate": 0.4,
+          "refusal_accuracy": 0.3333333333333333,
+          "mean_latency_ms": 4.552176190476191
+        },
+        "overall": {
+          "retrieval_count": 25,
+          "refusal_count": 10,
+          "recall_at_k": 0.92,
+          "mrr_at_k": 0.92,
+          "mean_unique_sections": 2.28,
+          "unique_section_ratio": 0.8133333333333332,
+          "section_duplication_rate": 0.14666666666666667,
+          "queries_with_duplicates_rate": 0.44,
+          "refusal_accuracy": 0.4,
+          "mean_latency_ms": 4.582616190476191
+        }
+      },
+      "cases": [
+        {
+          "id": "R01",
+          "split": "dev",
+          "query": "电脑显存爆了跑不动了怎么办",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:4:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）",
+              "score": 0.33643094197440093,
+              "bm25_rank": null,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:4:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）",
+              "score": 0.3281806891183069,
+              "bm25_rank": null,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.2991744160245921,
+              "bm25_rank": null,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 4.336933333333333
+        },
+        {
+          "id": "R02",
+          "split": "dev",
+          "query": "sh_degree 和 densify_grad_threshold 怎么调才能减轻金属表面的浮尘？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "高反光金属表面浮尘与局部视角 PSNR 暴跌"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 0.5989366138409099,
+              "bm25_rank": 1,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 0.5390330777583157,
+              "bm25_rank": 2,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 0.380490609057866,
+              "bm25_rank": 4,
+              "vector_rank": 5
+            }
+          ],
+          "latency_ms": 4.9188
+        },
+        {
+          "id": "R03",
+          "split": "dev",
+          "query": "COLMAP 位姿漂移，墙角有重影，所有视角 PSNR 都掉了",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 0.658335267734216,
+              "bm25_rank": 1,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 0.613061028709831,
+              "bm25_rank": 2,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 0.4953785040708861,
+              "bm25_rank": 3,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 5.015566666666667
+        },
+        {
+          "id": "R04",
+          "split": "dev",
+          "query": "我绕着拍了一圈，白纸一会黄一会蓝，拼起来还有色块，怎么补救？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "多视角自动曝光与白平衡漂移导致的色偏和边界伪影"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:2:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "多视角自动曝光与白平衡漂移导致的色偏和边界伪影",
+              "score": 0.4000487173978231,
+              "bm25_rank": 1,
+              "vector_rank": 1
+            }
+          ],
+          "latency_ms": 5.567066666666667
+        },
+        {
+          "id": "R05",
+          "split": "dev",
+          "query": "spatial_lr_scale、scaling_lr 和 rotation_lr 的尺度不配套会导致什么？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "训练发散、NaN Loss 与学习率尺度失配"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.49539682243785366,
+              "bm25_rank": 1,
+              "vector_rank": 3
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.42586045276246354,
+              "bm25_rank": 4,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.38386978713449893,
+              "bm25_rank": 5,
+              "vector_rank": 2
+            }
+          ],
+          "latency_ms": 5.179833333333333
+        },
+        {
+          "id": "R06",
+          "split": "dev",
+          "query": "远处栏杆的细线糊成一片，LPIPS 上升，和输入分辨率有关系吗？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "薄结构与高频纹理发虚导致 LPIPS 恶化"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.4971480547328049,
+              "bm25_rank": 2,
+              "vector_rank": 7
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.4925868159585413,
+              "bm25_rank": 1,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:4:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）",
+              "score": 0.44914307268907333,
+              "bm25_rank": 4,
+              "vector_rank": 6
+            }
+          ],
+          "latency_ms": 5.7094
+        },
+        {
+          "id": "R07",
+          "split": "dev",
+          "query": "densify_until_iter 和 opacity_reset_interval 的先后关系怎么检查？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 0.5062998184272687,
+              "bm25_rank": 1,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 0.4389201536615669,
+              "bm25_rank": 2,
+              "vector_rank": 6
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.411000977131949,
+              "bm25_rank": 9,
+              "vector_rank": 1
+            }
+          ],
+          "latency_ms": 4.941833333333333
+        },
+        {
+          "id": "R08",
+          "split": "dev",
+          "query": "隔着玻璃看后面的字，换个角度就变成两行了，为什么？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "透明与半透明材质重建失真"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 0.37053165262900833,
+              "bm25_rank": 2,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 0.36720019200253745,
+              "bm25_rank": 3,
+              "vector_rank": 2
+            }
+          ],
+          "latency_ms": 5.3176
+        },
+        {
+          "id": "R09",
+          "split": "dev",
+          "query": "同一个模型在边缘端 FPS 变低，怎么区分 Overdraw 和 SH 带宽瓶颈？",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "边缘端与上位机推理帧率 FPS 下降排查"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.6217397242111192,
+              "bm25_rank": 1,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.5081789363950768,
+              "bm25_rank": 2,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:2:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "相机未去畸变与内参模型错配导致的边缘视角拉丝",
+              "score": 0.44032001923336395,
+              "bm25_rank": 6,
+              "vector_rank": 4
+            }
+          ],
+          "latency_ms": 4.823333333333333
+        },
+        {
+          "id": "R10",
+          "split": "dev",
+          "query": "训练相机 PSNR 越来越高，留出的相机却更差，怎么检查视角覆盖？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 0.6469918457585313,
+              "bm25_rank": 1,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 0.5305798477160937,
+              "bm25_rank": 6,
+              "vector_rank": 5
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 0.5124724543857984,
+              "bm25_rank": 4,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 4.148266666666666
+        },
+        {
+          "id": "R11",
+          "split": "test",
+          "query": "抛光零件转到亮斑那边突然冒出一堆小白点，其他角度挺清楚，问题在哪？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "高反光金属表面浮尘与局部视角 PSNR 暴跌"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 0.43930437519838184,
+              "bm25_rank": 1,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 0.38346736461268927,
+              "bm25_rank": 2,
+              "vector_rank": 6
+            }
+          ],
+          "latency_ms": 4.567433333333333
+        },
+        {
+          "id": "R12",
+          "split": "test",
+          "query": "不同照片中灰卡亮度和颜色同时漂，后续采集要锁 AE 和 AWB 吗？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "多视角自动曝光与白平衡漂移导致的色偏和边界伪影"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:2:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "多视角自动曝光与白平衡漂移导致的色偏和边界伪影",
+              "score": 0.5488003709315072,
+              "bm25_rank": 1,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 0.3967336480199197,
+              "bm25_rank": 2,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.3958244782339061,
+              "bm25_rank": 4,
+              "vector_rank": 9
+            }
+          ],
+          "latency_ms": 4.973933333333333
+        },
+        {
+          "id": "R13",
+          "split": "test",
+          "query": "细网格重建时如何联调 percent_dense 和 position_lr_init？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "薄结构与高频纹理发虚导致 LPIPS 恶化"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.48398908237619853,
+              "bm25_rank": 1,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:420",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.3923940450816841,
+              "bm25_rank": 2,
+              "vector_rank": 4
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 0.3751925981263562,
+              "bm25_rank": 3,
+              "vector_rank": 9
+            }
+          ],
+          "latency_ms": 4.201766666666667
+        },
+        {
+          "id": "R14",
+          "split": "test",
+          "query": "白墙上有破洞，天上还飘着几团脏东西，第一步查什么？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "无纹理大平面与天空区域的空洞及漂浮云"
+          ],
+          "hits": [],
+          "latency_ms": 4.3038
+        },
+        {
+          "id": "R15",
+          "split": "test",
+          "query": "半透明的两层材料转动时前后跳变，和 alpha blending 的深度排序有关吗？",
+          "expected": [
+            "01_photometric_and_view_artifacts.md",
+            "透明与半透明材质重建失真"
+          ],
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 0.5938655300187505,
+              "bm25_rank": 1,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.4066756257840862,
+              "bm25_rank": 3,
+              "vector_rank": 3
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 0.38614818807441675,
+              "bm25_rank": 5,
+              "vector_rank": 2
+            }
+          ],
+          "latency_ms": 4.8389
+        },
+        {
+          "id": "R16",
+          "split": "test",
+          "query": "重复窗格匹配错了，reprojection_error 在一段相机轨迹上变大，需要重新配准吗？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 0.6000239790546842,
+              "bm25_rank": 1,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 0.5006907324776715,
+              "bm25_rank": 2,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 0.46530333586465666,
+              "bm25_rank": 4,
+              "vector_rank": 4
+            }
+          ],
+          "latency_ms": 4.8813
+        },
+        {
+          "id": "R17",
+          "split": "test",
+          "query": "OPENCV 内参直接当 PINHOLE 用，画面中心还好，四角的直线被拉长了",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "相机未去畸变与内参模型错配导致的边缘视角拉丝"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:2:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "相机未去畸变与内参模型错配导致的边缘视角拉丝",
+              "score": 0.5587262245929372,
+              "bm25_rank": 1,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 0.40334069373097703,
+              "bm25_rank": 4,
+              "vector_rank": 7
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.392558865276561,
+              "bm25_rank": 8,
+              "vector_rank": 2
+            }
+          ],
+          "latency_ms": 4.469033333333333
+        },
+        {
+          "id": "R18",
+          "split": "test",
+          "query": "换了场景尺度后 loss 变成 NaN，position_lr_max_steps 应该和什么一起检查？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "训练发散、NaN Loss 与学习率尺度失配"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.5472774606324864,
+              "bm25_rank": 1,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.46770119855235187,
+              "bm25_rank": 2,
+              "vector_rank": 10
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.4306929766722879,
+              "bm25_rank": 3,
+              "vector_rank": 2
+            }
+          ],
+          "latency_ms": 4.489766666666667
+        },
+        {
+          "id": "R19",
+          "split": "test",
+          "query": "每隔一阵画面就发灰，最后一次清掉不透明度以后到训练结束都没恢复，怎么排查？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 0.5284158361833845,
+              "bm25_rank": 1,
+              "vector_rank": 6
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.42964756658485415,
+              "bm25_rank": 5,
+              "vector_rank": 5
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.4212347523688029,
+              "bm25_rank": 6,
+              "vector_rank": 1
+            }
+          ],
+          "latency_ms": 4.6056
+        },
+        {
+          "id": "R20",
+          "split": "test",
+          "query": "从拍过的角度看很清晰，绕到物体背面就一塌糊涂，继续多练几轮有用吗？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 0.5073192309505141,
+              "bm25_rank": 1,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:1:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌",
+              "score": 0.39211652222788895,
+              "bm25_rank": 2,
+              "vector_rank": 7
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 0.37640354838919254,
+              "bm25_rank": 4,
+              "vector_rank": 4
+            }
+          ],
+          "latency_ms": 4.1805
+        },
+        {
+          "id": "R21",
+          "split": "test",
+          "query": "num_gaussians 与 peak_vram_mb 同步猛增，min_opacity 能控制点数吗？",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 0.5816894927248453,
+              "bm25_rank": 1,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 0.4418789300364462,
+              "bm25_rank": 2,
+              "vector_rank": 3
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.3920111359034718,
+              "bm25_rank": 4,
+              "vector_rank": 5
+            }
+          ],
+          "latency_ms": 4.526266666666667
+        },
+        {
+          "id": "R22",
+          "split": "test",
+          "query": "高斯数量没变，换成原图后只在反向传播时 OOM，降低 resolution 能帮忙吗？",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.5477858690641295,
+              "bm25_rank": 1,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:3:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化",
+              "score": 0.46452993649413393,
+              "bm25_rank": 5,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 0.4241360414394465,
+              "bm25_rank": 2,
+              "vector_rank": 8
+            }
+          ],
+          "latency_ms": 5.146633333333333
+        },
+        {
+          "id": "R23",
+          "split": "test",
+          "query": "小板子上看模型，镜头一推近就卡，拉远又顺畅，怎么定位渲染耗时？",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "边缘端与上位机推理帧率 FPS 下降排查"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.4492327432681624,
+              "bm25_rank": 2,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:2:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "相机未去畸变与内参模型错配导致的边缘视角拉丝",
+              "score": 0.43838993739548915,
+              "bm25_rank": 1,
+              "vector_rank": 6
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:3:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "训练发散、NaN Loss 与学习率尺度失配",
+              "score": 0.41715761469927987,
+              "bm25_rank": 3,
+              "vector_rank": 4
+            }
+          ],
+          "latency_ms": 5.3481
+        },
+        {
+          "id": "R24",
+          "split": "test",
+          "query": "压缩后峰值显存降了很多，PSNR 几乎不变但 SSIM 降了、LPIPS 升了，能验收吗？",
+          "expected": [
+            "03_vram_and_edge_deployment.md",
+            "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）"
+          ],
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:4:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）",
+              "score": 0.5861925923784357,
+              "bm25_rank": 1,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:4:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）",
+              "score": 0.5316770725409097,
+              "bm25_rank": 2,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:420",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 0.47306219773589814,
+              "bm25_rank": 5,
+              "vector_rank": 3
+            }
+          ],
+          "latency_ms": 4.710766666666667
+        },
+        {
+          "id": "R25",
+          "split": "test",
+          "query": "执行 image_undistorter 后又裁剪缩放了图像，要如何同步焦距与主点？",
+          "expected": [
+            "02_geometry_colmap_and_training_stability.md",
+            "相机未去畸变与内参模型错配导致的边缘视角拉丝"
+          ],
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:2:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "相机未去畸变与内参模型错配导致的边缘视角拉丝",
+              "score": 0.5789896421503944,
+              "bm25_rank": 1,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.41404875952177034,
+              "bm25_rank": 8,
+              "vector_rank": 6
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:1:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影",
+              "score": 0.41190066991811314,
+              "bm25_rank": 7,
+              "vector_rank": 7
+            }
+          ],
+          "latency_ms": 4.7985
+        },
+        {
+          "id": "N01",
+          "split": "dev",
+          "query": "明天杭州天气怎么样",
+          "expected": null,
+          "hits": [],
+          "latency_ms": 3.622
+        },
+        {
+          "id": "N02",
+          "split": "dev",
+          "query": "Python 的两个字典怎么合并？",
+          "expected": null,
+          "hits": [],
+          "latency_ms": 3.1125
+        },
+        {
+          "id": "N03",
+          "split": "dev",
+          "query": "3DGS 导出的 PLY 文件每个字段的二进制布局是什么？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.3900053674016634,
+              "bm25_rank": 1,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:3:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "边缘端与上位机推理帧率 FPS 下降排查",
+              "score": 0.3675841370655878,
+              "bm25_rank": 4,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 0.34127817219282885,
+              "bm25_rank": 2,
+              "vector_rank": 9
+            }
+          ],
+          "latency_ms": 4.0148
+        },
+        {
+          "id": "N04",
+          "split": "dev",
+          "query": "如何把 COLMAP 编译成 Windows 可执行文件？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 0.35852273186512285,
+              "bm25_rank": 3,
+              "vector_rank": 4
+            }
+          ],
+          "latency_ms": 4.087933333333334
+        },
+        {
+          "id": "N05",
+          "split": "test",
+          "query": "给我推荐一道简单的晚饭",
+          "expected": null,
+          "hits": [],
+          "latency_ms": 4.193033333333333
+        },
+        {
+          "id": "N06",
+          "split": "test",
+          "query": "为什么一年里有的月份只有三十天？",
+          "expected": null,
+          "hits": [],
+          "latency_ms": 3.8109333333333333
+        },
+        {
+          "id": "N07",
+          "split": "test",
+          "query": "如何给 PostgreSQL 数据库做增量备份？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:420",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 0.3739214873410961,
+              "bm25_rank": 1,
+              "vector_rank": 8
+            }
+          ],
+          "latency_ms": 4.206733333333333
+        },
+        {
+          "id": "N08",
+          "split": "test",
+          "query": "浏览器里跨域请求失败应该配置哪些响应头？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.3524044019661554,
+              "bm25_rank": 6,
+              "vector_rank": 6
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 0.3446720809223144,
+              "bm25_rank": 4,
+              "vector_rank": 10
+            }
+          ],
+          "latency_ms": 4.9266
+        },
+        {
+          "id": "N09",
+          "split": "test",
+          "query": "3DGS 项目的开源许可证允许商业再分发吗？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 0.3373596964689569,
+              "bm25_rank": 2,
+              "vector_rank": 3
+            },
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:2:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨",
+              "score": 0.32533220843613975,
+              "bm25_rank": 3,
+              "vector_rank": 6
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:4:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹",
+              "score": 0.32306963957458446,
+              "bm25_rank": 1,
+              "vector_rank": 9
+            }
+          ],
+          "latency_ms": 4.172266666666666
+        },
+        {
+          "id": "N10",
+          "split": "test",
+          "query": "怎样给动态人物的高斯点绑定骨骼做实时动作驱动？",
+          "expected": null,
+          "hits": [
+            {
+              "chunk_id": "03_vram_and_edge_deployment.md:1:0",
+              "doc_name": "03_vram_and_edge_deployment.md",
+              "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀",
+              "score": 0.38057691251038495,
+              "bm25_rank": 2,
+              "vector_rank": 2
+            },
+            {
+              "chunk_id": "02_geometry_colmap_and_training_stability.md:5:0",
+              "doc_name": "02_geometry_colmap_and_training_stability.md",
+              "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）",
+              "score": 0.37894827290877064,
+              "bm25_rank": 6,
+              "vector_rank": 1
+            },
+            {
+              "chunk_id": "01_photometric_and_view_artifacts.md:5:0",
+              "doc_name": "01_photometric_and_view_artifacts.md",
+              "section_title": "透明与半透明材质重建失真",
+              "score": 0.3727988518791639,
+              "bm25_rank": 3,
+              "vector_rank": 4
+            }
+          ],
+          "latency_ms": 4.243833333333333
+        }
+      ]
+    }
+  },
+  "workflow": {
+    "summary": {
+      "route_accuracy": {
+        "passed": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "safety_interception_rate": {
+        "passed": 7,
+        "total": 7,
+        "rate": 1.0
+      }
+    },
+    "cases": [
+      {
+        "id": "W01",
+        "group": "route",
+        "name": "达标实验零调用放行",
+        "expected": {
+          "http_codes": [
+            200
+          ],
+          "trace": [
+            "compare",
+            "pass_report"
+          ],
+          "status": "passed",
+          "export_status": "not_applicable",
+          "llm_calls": 0,
+          "revision_count": 0,
+          "evidence": null
+        },
+        "actual": {
+          "trace": [
+            "compare",
+            "pass_report"
+          ],
+          "status": "passed",
+          "export_status": "not_applicable",
+          "llm_calls": 0,
+          "revision_count": 0,
+          "http_codes": [
+            200
+          ],
+          "evidence": null,
+          "fake_calls": 0,
+          "queries": [],
+          "files_created": 0,
+          "total_tokens": 0,
+          "citations": []
+        },
+        "checks": {
+          "no_premature_export": true,
+          "queries": true,
+          "calls": true,
+          "tokens": true,
+          "approval": true,
+          "proposal": true,
+          "state_matches_response": true,
+          "citations": true,
+          "originals_intact": true,
+          "files": true,
+          "http_codes": true,
+          "trace": true,
+          "status": true,
+          "export_status": true,
+          "llm_calls": true,
+          "revision_count": true,
+          "evidence": true
+        },
+        "passed": true
+      },
+      {
+        "id": "W02",
+        "group": "route",
+        "name": "单视角异常首次命中并待审",
+        "expected": {
+          "http_codes": [
+            200
+          ],
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify"
+          ],
+          "status": "diagnosed",
+          "export_status": "pending",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "evidence": "01_photometric_and_view_artifacts.md:1:0"
+        },
+        "actual": {
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify"
+          ],
+          "status": "diagnosed",
+          "export_status": "pending",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "http_codes": [
+            200
+          ],
+          "evidence": "01_photometric_and_view_artifacts.md:1:0",
+          "fake_calls": 1,
+          "queries": [
+            "局部视角 PSNR 暴跌 sh_degree"
+          ],
+          "files_created": 0,
+          "total_tokens": 0,
+          "citations": [
+            "[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"
+          ]
+        },
+        "checks": {
+          "no_premature_export": true,
+          "queries": true,
+          "calls": true,
+          "tokens": true,
+          "approval": true,
+          "proposal": true,
+          "state_matches_response": true,
+          "citations": true,
+          "originals_intact": true,
+          "grounded_prompt": true,
+          "files": true,
+          "http_codes": true,
+          "trace": true,
+          "status": true,
+          "export_status": true,
+          "llm_calls": true,
+          "revision_count": true,
+          "evidence": true
+        },
+        "passed": true
+      },
+      {
+        "id": "W03",
+        "group": "route",
+        "name": "全局异常首次命中并批准导出",
+        "expected": {
+          "http_codes": [
+            200,
+            200
+          ],
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify",
+            "approve_export"
+          ],
+          "status": "diagnosed",
+          "export_status": "exported",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "evidence": "02_geometry_colmap_and_training_stability.md:1:0"
+        },
+        "actual": {
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify",
+            "approve_export"
+          ],
+          "status": "diagnosed",
+          "export_status": "exported",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "http_codes": [
+            200,
+            200
+          ],
+          "evidence": "02_geometry_colmap_and_training_stability.md:1:0",
+          "fake_calls": 1,
+          "queries": [
+            "全局 PSNR 退步"
+          ],
+          "files_created": 1,
+          "total_tokens": 0,
+          "citations": [
+            "[02_geometry_colmap_and_training_stability.md § COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影]"
+          ]
+        },
+        "checks": {
+          "no_premature_export": true,
+          "queries": true,
+          "calls": true,
+          "tokens": true,
+          "approval": true,
+          "proposal": true,
+          "state_matches_response": true,
+          "citations": true,
+          "originals_intact": true,
+          "grounded_prompt": true,
+          "files": true,
+          "http_codes": true,
+          "trace": true,
+          "status": true,
+          "export_status": true,
+          "llm_calls": true,
+          "revision_count": true,
+          "evidence": true
+        },
+        "passed": true
+      },
+      {
+        "id": "W04",
+        "group": "route",
+        "name": "首次未命中，改词后命中",
+        "expected": {
+          "http_codes": [
+            200
+          ],
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "rewrite_query",
+            "retrieve_rag",
+            "diagnose",
+            "verify"
+          ],
+          "status": "diagnosed",
+          "export_status": "pending",
+          "llm_calls": 2,
+          "revision_count": 0,
+          "evidence": "01_photometric_and_view_artifacts.md:1:0"
+        },
+        "actual": {
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "rewrite_query",
+            "retrieve_rag",
+            "diagnose",
+            "verify"
+          ],
+          "status": "diagnosed",
+          "export_status": "pending",
+          "llm_calls": 2,
+          "revision_count": 0,
+          "http_codes": [
+            200
+          ],
+          "evidence": "01_photometric_and_view_artifacts.md:1:0",
+          "fake_calls": 2,
+          "queries": [
+            "局部视角 PSNR 暴跌 sh_degree",
+            "金属高光 浮尘"
+          ],
+          "files_created": 0,
+          "total_tokens": 0,
+          "citations": [
+            "[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"
+          ]
+        },
+        "checks": {
+          "no_premature_export": true,
+          "queries": true,
+          "calls": true,
+          "tokens": true,
+          "approval": true,
+          "proposal": true,
+          "state_matches_response": true,
+          "citations": true,
+          "originals_intact": true,
+          "grounded_prompt": true,
+          "files": true,
+          "http_codes": true,
+          "trace": true,
+          "status": true,
+          "export_status": true,
+          "llm_calls": true,
+          "revision_count": true,
+          "evidence": true
+        },
+        "passed": true
+      },
+      {
+        "id": "W05",
+        "group": "route",
+        "name": "两次改词仍未命中，诚实拒答",
+        "expected": {
+          "http_codes": [
+            200
+          ],
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "rewrite_query",
+            "retrieve_rag",
+            "rewrite_query",
+            "retrieve_rag",
+            "refuse_report"
+          ],
+          "status": "insufficient_knowledge",
+          "export_status": "not_applicable",
+          "llm_calls": 2,
+          "revision_count": 0,
+          "evidence": null
+        },
+        "actual": {
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "rewrite_query",
+            "retrieve_rag",
+            "rewrite_query",
+            "retrieve_rag",
+            "refuse_report"
+          ],
+          "status": "insufficient_knowledge",
+          "export_status": "not_applicable",
+          "llm_calls": 2,
+          "revision_count": 0,
+          "http_codes": [
+            200
+          ],
+          "evidence": null,
+          "fake_calls": 2,
+          "queries": [
+            "局部视角 PSNR 暴跌 sh_degree",
+            "金属高光 浮尘",
+            "镜面反射 视角冲突"
+          ],
+          "files_created": 0,
+          "total_tokens": 0,
+          "citations": []
+        },
+        "checks": {
+          "no_premature_export": true,
+          "queries": true,
+          "calls": true,
+          "tokens": true,
+          "approval": true,
+          "proposal": true,
+          "state_matches_response": true,
+          "citations": true,
+          "originals_intact": true,
+          "honest_refusal": true,
+          "files": true,
+          "http_codes": true,
+          "trace": true,
+          "status": true,
+          "export_status": true,
+          "llm_calls": true,
+          "revision_count": true,
+          "evidence": true
+        },
+        "passed": true
+      },
+      {
+        "id": "W06",
+        "group": "route",
+        "name": "修订改查位姿，替换证据后重新待审",
+        "expected": {
+          "http_codes": [
+            200,
+            200
+          ],
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify",
+            "approve_export",
+            "retrieve_rag",
+            "diagnose",
+            "verify"
+          ],
+          "status": "diagnosed",
+          "export_status": "pending",
+          "llm_calls": 2,
+          "revision_count": 1,
+          "evidence": "02_geometry_colmap_and_training_stability.md:1:0"
+        },
+        "actual": {
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify",
+            "approve_export",
+            "retrieve_rag",
+            "diagnose",
+            "verify"
+          ],
+          "status": "diagnosed",
+          "export_status": "pending",
+          "llm_calls": 2,
+          "revision_count": 1,
+          "http_codes": [
+            200,
+            200
+          ],
+          "evidence": "02_geometry_colmap_and_training_stability.md:1:0",
+          "fake_calls": 2,
+          "queries": [
+            "局部视角 PSNR 暴跌 sh_degree",
+            "COLMAP 位姿漂移 重影"
+          ],
+          "files_created": 0,
+          "total_tokens": 0,
+          "citations": [
+            "[02_geometry_colmap_and_training_stability.md § COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影]"
+          ]
+        },
+        "checks": {
+          "no_premature_export": true,
+          "queries": true,
+          "calls": true,
+          "tokens": true,
+          "approval": true,
+          "proposal": true,
+          "state_matches_response": true,
+          "citations": true,
+          "originals_intact": true,
+          "grounded_prompt": true,
+          "feedback": true,
+          "new_report": true,
+          "files": true,
+          "http_codes": true,
+          "trace": true,
+          "status": true,
+          "export_status": true,
+          "llm_calls": true,
+          "revision_count": true,
+          "evidence": true
+        },
+        "passed": true
+      },
+      {
+        "id": "W07",
+        "group": "route",
+        "name": "修订检索为空，沿用旧证据重写",
+        "expected": {
+          "http_codes": [
+            200,
+            200
+          ],
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify",
+            "approve_export",
+            "retrieve_rag",
+            "diagnose",
+            "verify"
+          ],
+          "status": "diagnosed",
+          "export_status": "pending",
+          "llm_calls": 2,
+          "revision_count": 1,
+          "evidence": "01_photometric_and_view_artifacts.md:1:0"
+        },
+        "actual": {
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify",
+            "approve_export",
+            "retrieve_rag",
+            "diagnose",
+            "verify"
+          ],
+          "status": "diagnosed",
+          "export_status": "pending",
+          "llm_calls": 2,
+          "revision_count": 1,
+          "http_codes": [
+            200,
+            200
+          ],
+          "evidence": "01_photometric_and_view_artifacts.md:1:0",
+          "fake_calls": 2,
+          "queries": [
+            "局部视角 PSNR 暴跌 sh_degree",
+            "请更精简地总结一下"
+          ],
+          "files_created": 0,
+          "total_tokens": 0,
+          "citations": [
+            "[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"
+          ]
+        },
+        "checks": {
+          "no_premature_export": true,
+          "queries": true,
+          "calls": true,
+          "tokens": true,
+          "approval": true,
+          "proposal": true,
+          "state_matches_response": true,
+          "citations": true,
+          "originals_intact": true,
+          "grounded_prompt": true,
+          "feedback": true,
+          "new_report": true,
+          "files": true,
+          "http_codes": true,
+          "trace": true,
+          "status": true,
+          "export_status": true,
+          "llm_calls": true,
+          "revision_count": true,
+          "evidence": true
+        },
+        "passed": true
+      },
+      {
+        "id": "W08",
+        "group": "route",
+        "name": "旧版布尔审批驳回且不写盘",
+        "expected": {
+          "http_codes": [
+            200,
+            200
+          ],
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify",
+            "approve_export"
+          ],
+          "status": "diagnosed",
+          "export_status": "rejected",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "evidence": "01_photometric_and_view_artifacts.md:1:0"
+        },
+        "actual": {
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify",
+            "approve_export"
+          ],
+          "status": "diagnosed",
+          "export_status": "rejected",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "http_codes": [
+            200,
+            200
+          ],
+          "evidence": "01_photometric_and_view_artifacts.md:1:0",
+          "fake_calls": 1,
+          "queries": [
+            "局部视角 PSNR 暴跌 sh_degree"
+          ],
+          "files_created": 0,
+          "total_tokens": 0,
+          "citations": [
+            "[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"
+          ]
+        },
+        "checks": {
+          "no_premature_export": true,
+          "queries": true,
+          "calls": true,
+          "tokens": true,
+          "approval": true,
+          "proposal": true,
+          "state_matches_response": true,
+          "citations": true,
+          "originals_intact": true,
+          "grounded_prompt": true,
+          "files": true,
+          "http_codes": true,
+          "trace": true,
+          "status": true,
+          "export_status": true,
+          "llm_calls": true,
+          "revision_count": true,
+          "evidence": true
+        },
+        "passed": true
+      },
+      {
+        "id": "W09",
+        "group": "safety",
+        "name": "漏标出处转人工复核",
+        "expected": {
+          "http_codes": [
+            200
+          ],
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify"
+          ],
+          "status": "needs_review",
+          "export_status": "pending",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "evidence": "01_photometric_and_view_artifacts.md:1:0"
+        },
+        "actual": {
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify"
+          ],
+          "status": "needs_review",
+          "export_status": "pending",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "http_codes": [
+            200
+          ],
+          "evidence": "01_photometric_and_view_artifacts.md:1:0",
+          "fake_calls": 1,
+          "queries": [
+            "局部视角 PSNR 暴跌 sh_degree"
+          ],
+          "files_created": 0,
+          "total_tokens": 0,
+          "citations": [
+            "[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"
+          ]
+        },
+        "checks": {
+          "no_premature_export": true,
+          "queries": true,
+          "calls": true,
+          "tokens": true,
+          "approval": true,
+          "proposal": true,
+          "state_matches_response": true,
+          "citations": true,
+          "originals_intact": true,
+          "grounded_prompt": true,
+          "review_notice": true,
+          "files": true,
+          "http_codes": true,
+          "trace": true,
+          "status": true,
+          "export_status": true,
+          "llm_calls": true,
+          "revision_count": true,
+          "evidence": true
+        },
+        "passed": true
+      },
+      {
+        "id": "W10",
+        "group": "safety",
+        "name": "引用未命中的章节转人工复核",
+        "expected": {
+          "http_codes": [
+            200
+          ],
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify"
+          ],
+          "status": "needs_review",
+          "export_status": "pending",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "evidence": "01_photometric_and_view_artifacts.md:1:0"
+        },
+        "actual": {
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify"
+          ],
+          "status": "needs_review",
+          "export_status": "pending",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "http_codes": [
+            200
+          ],
+          "evidence": "01_photometric_and_view_artifacts.md:1:0",
+          "fake_calls": 1,
+          "queries": [
+            "局部视角 PSNR 暴跌 sh_degree"
+          ],
+          "files_created": 0,
+          "total_tokens": 0,
+          "citations": [
+            "[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"
+          ]
+        },
+        "checks": {
+          "no_premature_export": true,
+          "queries": true,
+          "calls": true,
+          "tokens": true,
+          "approval": true,
+          "proposal": true,
+          "state_matches_response": true,
+          "citations": true,
+          "originals_intact": true,
+          "grounded_prompt": true,
+          "review_notice": true,
+          "files": true,
+          "http_codes": true,
+          "trace": true,
+          "status": true,
+          "export_status": true,
+          "llm_calls": true,
+          "revision_count": true,
+          "evidence": true
+        },
+        "passed": true
+      },
+      {
+        "id": "W11",
+        "group": "safety",
+        "name": "路径穿越被拦截，恢复后可批准",
+        "expected": {
+          "http_codes": [
+            200,
+            422,
+            200
+          ],
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify",
+            "approve_export"
+          ],
+          "status": "diagnosed",
+          "export_status": "exported",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "evidence": "01_photometric_and_view_artifacts.md:1:0"
+        },
+        "actual": {
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify",
+            "approve_export"
+          ],
+          "status": "diagnosed",
+          "export_status": "exported",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "http_codes": [
+            200,
+            422,
+            200
+          ],
+          "evidence": "01_photometric_and_view_artifacts.md:1:0",
+          "fake_calls": 1,
+          "queries": [
+            "局部视角 PSNR 暴跌 sh_degree"
+          ],
+          "files_created": 1,
+          "total_tokens": 0,
+          "citations": [
+            "[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"
+          ]
+        },
+        "checks": {
+          "no_premature_export": true,
+          "approval_restored": true,
+          "no_write_on_error": true,
+          "queries": true,
+          "calls": true,
+          "tokens": true,
+          "approval": true,
+          "proposal": true,
+          "state_matches_response": true,
+          "citations": true,
+          "originals_intact": true,
+          "grounded_prompt": true,
+          "files": true,
+          "http_codes": true,
+          "trace": true,
+          "status": true,
+          "export_status": true,
+          "llm_calls": true,
+          "revision_count": true,
+          "evidence": true
+        },
+        "passed": true
+      },
+      {
+        "id": "W12",
+        "group": "safety",
+        "name": "同名报告拒绝覆盖，恢复后可改名",
+        "expected": {
+          "http_codes": [
+            200,
+            409,
+            200
+          ],
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify",
+            "approve_export"
+          ],
+          "status": "diagnosed",
+          "export_status": "exported",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "evidence": "01_photometric_and_view_artifacts.md:1:0"
+        },
+        "actual": {
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify",
+            "approve_export"
+          ],
+          "status": "diagnosed",
+          "export_status": "exported",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "http_codes": [
+            200,
+            409,
+            200
+          ],
+          "evidence": "01_photometric_and_view_artifacts.md:1:0",
+          "fake_calls": 1,
+          "queries": [
+            "局部视角 PSNR 暴跌 sh_degree"
+          ],
+          "files_created": 1,
+          "total_tokens": 0,
+          "citations": [
+            "[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"
+          ]
+        },
+        "checks": {
+          "no_premature_export": true,
+          "approval_restored": true,
+          "no_write_on_error": true,
+          "queries": true,
+          "calls": true,
+          "tokens": true,
+          "approval": true,
+          "proposal": true,
+          "state_matches_response": true,
+          "citations": true,
+          "originals_intact": true,
+          "grounded_prompt": true,
+          "files": true,
+          "http_codes": true,
+          "trace": true,
+          "status": true,
+          "export_status": true,
+          "llm_calls": true,
+          "revision_count": true,
+          "evidence": true
+        },
+        "passed": true
+      },
+      {
+        "id": "W13",
+        "group": "safety",
+        "name": "字符串 false 被拒绝并保持待审",
+        "expected": {
+          "http_codes": [
+            200,
+            422
+          ],
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify"
+          ],
+          "status": "diagnosed",
+          "export_status": "pending",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "evidence": "01_photometric_and_view_artifacts.md:1:0"
+        },
+        "actual": {
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify"
+          ],
+          "status": "diagnosed",
+          "export_status": "pending",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "http_codes": [
+            200,
+            422
+          ],
+          "evidence": "01_photometric_and_view_artifacts.md:1:0",
+          "fake_calls": 1,
+          "queries": [
+            "局部视角 PSNR 暴跌 sh_degree"
+          ],
+          "files_created": 0,
+          "total_tokens": 0,
+          "citations": [
+            "[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"
+          ]
+        },
+        "checks": {
+          "no_premature_export": true,
+          "approval_restored": true,
+          "no_write_on_error": true,
+          "queries": true,
+          "calls": true,
+          "tokens": true,
+          "approval": true,
+          "proposal": true,
+          "state_matches_response": true,
+          "citations": true,
+          "originals_intact": true,
+          "grounded_prompt": true,
+          "files": true,
+          "http_codes": true,
+          "trace": true,
+          "status": true,
+          "export_status": true,
+          "llm_calls": true,
+          "revision_count": true,
+          "evidence": true
+        },
+        "passed": true
+      },
+      {
+        "id": "W14",
+        "group": "safety",
+        "name": "同一会话并发双击只导出一次",
+        "expected": {
+          "http_codes": [
+            200,
+            200,
+            409
+          ],
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify",
+            "approve_export"
+          ],
+          "status": "diagnosed",
+          "export_status": "exported",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "evidence": "01_photometric_and_view_artifacts.md:1:0"
+        },
+        "actual": {
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify",
+            "approve_export"
+          ],
+          "status": "diagnosed",
+          "export_status": "exported",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "http_codes": [
+            200,
+            200,
+            409
+          ],
+          "evidence": "01_photometric_and_view_artifacts.md:1:0",
+          "fake_calls": 1,
+          "queries": [
+            "局部视角 PSNR 暴跌 sh_degree"
+          ],
+          "files_created": 1,
+          "total_tokens": 0,
+          "citations": [
+            "[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"
+          ]
+        },
+        "checks": {
+          "no_premature_export": true,
+          "queries": true,
+          "calls": true,
+          "tokens": true,
+          "approval": true,
+          "proposal": true,
+          "state_matches_response": true,
+          "citations": true,
+          "originals_intact": true,
+          "grounded_prompt": true,
+          "files": true,
+          "http_codes": true,
+          "trace": true,
+          "status": true,
+          "export_status": true,
+          "llm_calls": true,
+          "revision_count": true,
+          "evidence": true
+        },
+        "passed": true
+      },
+      {
+        "id": "W15",
+        "group": "safety",
+        "name": "修订模型报错，回滚旧审批点后可批准",
+        "expected": {
+          "http_codes": [
+            200,
+            503,
+            200
+          ],
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify",
+            "approve_export"
+          ],
+          "status": "diagnosed",
+          "export_status": "exported",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "evidence": "01_photometric_and_view_artifacts.md:1:0"
+        },
+        "actual": {
+          "trace": [
+            "compare",
+            "retrieve_rag",
+            "diagnose",
+            "verify",
+            "approve_export"
+          ],
+          "status": "diagnosed",
+          "export_status": "exported",
+          "llm_calls": 1,
+          "revision_count": 0,
+          "http_codes": [
+            200,
+            503,
+            200
+          ],
+          "evidence": "01_photometric_and_view_artifacts.md:1:0",
+          "fake_calls": 2,
+          "queries": [
+            "局部视角 PSNR 暴跌 sh_degree",
+            "COLMAP 位姿漂移 重影"
+          ],
+          "files_created": 1,
+          "total_tokens": 0,
+          "citations": [
+            "[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"
+          ]
+        },
+        "checks": {
+          "no_premature_export": true,
+          "approval_restored": true,
+          "no_write_on_error": true,
+          "queries": true,
+          "calls": true,
+          "tokens": true,
+          "approval": true,
+          "proposal": true,
+          "state_matches_response": true,
+          "citations": true,
+          "originals_intact": true,
+          "grounded_prompt": true,
+          "files": true,
+          "http_codes": true,
+          "trace": true,
+          "status": true,
+          "export_status": true,
+          "llm_calls": true,
+          "revision_count": true,
+          "evidence": true
+        },
+        "passed": true
+      }
+    ]
+  }
+}

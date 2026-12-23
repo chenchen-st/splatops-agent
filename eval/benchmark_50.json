@@ -1,0 +1,721 @@
+{
+  "retrieval": [
+    {
+      "id": "R01",
+      "split": "dev",
+      "style": "colloquial",
+      "query": "电脑显存爆了跑不动了怎么办",
+      "doc_name": "03_vram_and_edge_deployment.md",
+      "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀"
+    },
+    {
+      "id": "R02",
+      "split": "dev",
+      "style": "parameter",
+      "query": "sh_degree 和 densify_grad_threshold 怎么调才能减轻金属表面的浮尘？",
+      "doc_name": "01_photometric_and_view_artifacts.md",
+      "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌"
+    },
+    {
+      "id": "R03",
+      "split": "dev",
+      "style": "mixed",
+      "query": "COLMAP 位姿漂移，墙角有重影，所有视角 PSNR 都掉了",
+      "doc_name": "02_geometry_colmap_and_training_stability.md",
+      "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影"
+    },
+    {
+      "id": "R04",
+      "split": "dev",
+      "style": "colloquial",
+      "query": "我绕着拍了一圈，白纸一会黄一会蓝，拼起来还有色块，怎么补救？",
+      "doc_name": "01_photometric_and_view_artifacts.md",
+      "section_title": "多视角自动曝光与白平衡漂移导致的色偏和边界伪影"
+    },
+    {
+      "id": "R05",
+      "split": "dev",
+      "style": "parameter",
+      "query": "spatial_lr_scale、scaling_lr 和 rotation_lr 的尺度不配套会导致什么？",
+      "doc_name": "02_geometry_colmap_and_training_stability.md",
+      "section_title": "训练发散、NaN Loss 与学习率尺度失配"
+    },
+    {
+      "id": "R06",
+      "split": "dev",
+      "style": "mixed",
+      "query": "远处栏杆的细线糊成一片，LPIPS 上升，和输入分辨率有关系吗？",
+      "doc_name": "01_photometric_and_view_artifacts.md",
+      "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化"
+    },
+    {
+      "id": "R07",
+      "split": "dev",
+      "style": "parameter",
+      "query": "densify_until_iter 和 opacity_reset_interval 的先后关系怎么检查？",
+      "doc_name": "02_geometry_colmap_and_training_stability.md",
+      "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹"
+    },
+    {
+      "id": "R08",
+      "split": "dev",
+      "style": "colloquial",
+      "query": "隔着玻璃看后面的字，换个角度就变成两行了，为什么？",
+      "doc_name": "01_photometric_and_view_artifacts.md",
+      "section_title": "透明与半透明材质重建失真"
+    },
+    {
+      "id": "R09",
+      "split": "dev",
+      "style": "mixed",
+      "query": "同一个模型在边缘端 FPS 变低，怎么区分 Overdraw 和 SH 带宽瓶颈？",
+      "doc_name": "03_vram_and_edge_deployment.md",
+      "section_title": "边缘端与上位机推理帧率 FPS 下降排查"
+    },
+    {
+      "id": "R10",
+      "split": "dev",
+      "style": "mixed",
+      "query": "训练相机 PSNR 越来越高，留出的相机却更差，怎么检查视角覆盖？",
+      "doc_name": "02_geometry_colmap_and_training_stability.md",
+      "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）"
+    },
+    {
+      "id": "R11",
+      "split": "test",
+      "style": "colloquial",
+      "query": "抛光零件转到亮斑那边突然冒出一堆小白点，其他角度挺清楚，问题在哪？",
+      "doc_name": "01_photometric_and_view_artifacts.md",
+      "section_title": "高反光金属表面浮尘与局部视角 PSNR 暴跌"
+    },
+    {
+      "id": "R12",
+      "split": "test",
+      "style": "mixed",
+      "query": "不同照片中灰卡亮度和颜色同时漂，后续采集要锁 AE 和 AWB 吗？",
+      "doc_name": "01_photometric_and_view_artifacts.md",
+      "section_title": "多视角自动曝光与白平衡漂移导致的色偏和边界伪影"
+    },
+    {
+      "id": "R13",
+      "split": "test",
+      "style": "parameter",
+      "query": "细网格重建时如何联调 percent_dense 和 position_lr_init？",
+      "doc_name": "01_photometric_and_view_artifacts.md",
+      "section_title": "薄结构与高频纹理发虚导致 LPIPS 恶化"
+    },
+    {
+      "id": "R14",
+      "split": "test",
+      "style": "colloquial",
+      "query": "白墙上有破洞，天上还飘着几团脏东西，第一步查什么？",
+      "doc_name": "01_photometric_and_view_artifacts.md",
+      "section_title": "无纹理大平面与天空区域的空洞及漂浮云"
+    },
+    {
+      "id": "R15",
+      "split": "test",
+      "style": "mixed",
+      "query": "半透明的两层材料转动时前后跳变，和 alpha blending 的深度排序有关吗？",
+      "doc_name": "01_photometric_and_view_artifacts.md",
+      "section_title": "透明与半透明材质重建失真"
+    },
+    {
+      "id": "R16",
+      "split": "test",
+      "style": "parameter",
+      "query": "重复窗格匹配错了，reprojection_error 在一段相机轨迹上变大，需要重新配准吗？",
+      "doc_name": "02_geometry_colmap_and_training_stability.md",
+      "section_title": "COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影"
+    },
+    {
+      "id": "R17",
+      "split": "test",
+      "style": "mixed",
+      "query": "OPENCV 内参直接当 PINHOLE 用，画面中心还好，四角的直线被拉长了",
+      "doc_name": "02_geometry_colmap_and_training_stability.md",
+      "section_title": "相机未去畸变与内参模型错配导致的边缘视角拉丝"
+    },
+    {
+      "id": "R18",
+      "split": "test",
+      "style": "parameter",
+      "query": "换了场景尺度后 loss 变成 NaN，position_lr_max_steps 应该和什么一起检查？",
+      "doc_name": "02_geometry_colmap_and_training_stability.md",
+      "section_title": "训练发散、NaN Loss 与学习率尺度失配"
+    },
+    {
+      "id": "R19",
+      "split": "test",
+      "style": "colloquial",
+      "query": "每隔一阵画面就发灰，最后一次清掉不透明度以后到训练结束都没恢复，怎么排查？",
+      "doc_name": "02_geometry_colmap_and_training_stability.md",
+      "section_title": "致密化窗口与不透明度重置周期错配导致欠拟合或后期反弹"
+    },
+    {
+      "id": "R20",
+      "split": "test",
+      "style": "colloquial",
+      "query": "从拍过的角度看很清晰，绕到物体背面就一塌糊涂，继续多练几轮有用吗？",
+      "doc_name": "02_geometry_colmap_and_training_stability.md",
+      "section_title": "视角过拟合（训练视角高 PSNR 但测试视角暴跌与视角覆盖盲区排查）"
+    },
+    {
+      "id": "R21",
+      "split": "test",
+      "style": "parameter",
+      "query": "num_gaussians 与 peak_vram_mb 同步猛增，min_opacity 能控制点数吗？",
+      "doc_name": "03_vram_and_edge_deployment.md",
+      "section_title": "过度致密化引起的峰值显存溢出 OOM 与高斯数膨胀"
+    },
+    {
+      "id": "R22",
+      "split": "test",
+      "style": "mixed",
+      "query": "高斯数量没变，换成原图后只在反向传播时 OOM，降低 resolution 能帮忙吗？",
+      "doc_name": "03_vram_and_edge_deployment.md",
+      "section_title": "高分辨率图像输入引发的 Tile 光栅化与反向传播显存暴涨"
+    },
+    {
+      "id": "R23",
+      "split": "test",
+      "style": "colloquial",
+      "query": "小板子上看模型，镜头一推近就卡，拉远又顺畅，怎么定位渲染耗时？",
+      "doc_name": "03_vram_and_edge_deployment.md",
+      "section_title": "边缘端与上位机推理帧率 FPS 下降排查"
+    },
+    {
+      "id": "R24",
+      "split": "test",
+      "style": "mixed",
+      "query": "压缩后峰值显存降了很多，PSNR 几乎不变但 SSIM 降了、LPIPS 升了，能验收吗？",
+      "doc_name": "03_vram_and_edge_deployment.md",
+      "section_title": "质量与显存多指标权衡诊断（PSNR 小幅波动但 SSIM 或 LPIPS 恶化）"
+    },
+    {
+      "id": "R25",
+      "split": "test",
+      "style": "parameter",
+      "query": "执行 image_undistorter 后又裁剪缩放了图像，要如何同步焦距与主点？",
+      "doc_name": "02_geometry_colmap_and_training_stability.md",
+      "section_title": "相机未去畸变与内参模型错配导致的边缘视角拉丝"
+    }
+  ],
+  "refusal": [
+    {
+      "id": "N01",
+      "split": "dev",
+      "style": "chat",
+      "query": "明天杭州天气怎么样",
+      "expected": []
+    },
+    {
+      "id": "N02",
+      "split": "dev",
+      "style": "technology",
+      "query": "Python 的两个字典怎么合并？",
+      "expected": []
+    },
+    {
+      "id": "N03",
+      "split": "dev",
+      "style": "boundary",
+      "query": "3DGS 导出的 PLY 文件每个字段的二进制布局是什么？",
+      "expected": []
+    },
+    {
+      "id": "N04",
+      "split": "dev",
+      "style": "boundary",
+      "query": "如何把 COLMAP 编译成 Windows 可执行文件？",
+      "expected": []
+    },
+    {
+      "id": "N05",
+      "split": "test",
+      "style": "chat",
+      "query": "给我推荐一道简单的晚饭",
+      "expected": []
+    },
+    {
+      "id": "N06",
+      "split": "test",
+      "style": "chat",
+      "query": "为什么一年里有的月份只有三十天？",
+      "expected": []
+    },
+    {
+      "id": "N07",
+      "split": "test",
+      "style": "technology",
+      "query": "如何给 PostgreSQL 数据库做增量备份？",
+      "expected": []
+    },
+    {
+      "id": "N08",
+      "split": "test",
+      "style": "technology",
+      "query": "浏览器里跨域请求失败应该配置哪些响应头？",
+      "expected": []
+    },
+    {
+      "id": "N09",
+      "split": "test",
+      "style": "boundary",
+      "query": "3DGS 项目的开源许可证允许商业再分发吗？",
+      "expected": []
+    },
+    {
+      "id": "N10",
+      "split": "test",
+      "style": "boundary",
+      "query": "怎样给动态人物的高斯点绑定骨骼做实时动作驱动？",
+      "expected": []
+    }
+  ],
+  "workflow": [
+    {
+      "id": "W01",
+      "group": "route",
+      "name": "达标实验零调用放行",
+      "baseline_id": "gear_baseline_v1",
+      "current_id": "gear_baseline_v1",
+      "search": [],
+      "replies": [],
+      "reviews": [],
+      "expected": {
+        "http_codes": [200],
+        "trace": ["compare", "pass_report"],
+        "status": "passed",
+        "export_status": "not_applicable",
+        "llm_calls": 0,
+        "revision_count": 0,
+        "evidence": null
+      }
+    },
+    {
+      "id": "W02",
+      "group": "route",
+      "name": "单视角异常首次命中并待审",
+      "baseline_id": "gear_baseline_v1",
+      "current_id": "gear_specular_v2",
+      "search": [
+        {
+          "query": "局部视角 PSNR 暴跌 sh_degree",
+          "chunk_id": "01_photometric_and_view_artifacts.md:1:0"
+        }
+      ],
+      "replies": ["先检查金属高光随视角的变化。[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"],
+      "reviews": [],
+      "expected": {
+        "http_codes": [200],
+        "trace": ["compare", "retrieve_rag", "diagnose", "verify"],
+        "status": "diagnosed",
+        "export_status": "pending",
+        "llm_calls": 1,
+        "revision_count": 0,
+        "evidence": "01_photometric_and_view_artifacts.md:1:0"
+      }
+    },
+    {
+      "id": "W03",
+      "group": "route",
+      "name": "全局异常首次命中并批准导出",
+      "baseline_id": "gear_baseline_v1",
+      "current_id": "gear_colmap_drift_v3",
+      "search": [
+        {
+          "query": "全局 PSNR 退步",
+          "chunk_id": "02_geometry_colmap_and_training_stability.md:1:0"
+        }
+      ],
+      "replies": ["检查重投影误差及相机轨迹。[02_geometry_colmap_and_training_stability.md § COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影]"],
+      "reviews": [
+        {
+          "action": "approve",
+          "filename": "report.md"
+        }
+      ],
+      "expected": {
+        "http_codes": [200, 200],
+        "trace": ["compare", "retrieve_rag", "diagnose", "verify", "approve_export"],
+        "status": "diagnosed",
+        "export_status": "exported",
+        "llm_calls": 1,
+        "revision_count": 0,
+        "evidence": "02_geometry_colmap_and_training_stability.md:1:0"
+      }
+    },
+    {
+      "id": "W04",
+      "group": "route",
+      "name": "首次未命中，改词后命中",
+      "baseline_id": "gear_baseline_v1",
+      "current_id": "gear_specular_v2",
+      "search": [
+        {
+          "query": "局部视角 PSNR 暴跌 sh_degree",
+          "chunk_id": null
+        },
+        {
+          "query": "金属高光 浮尘",
+          "chunk_id": "01_photometric_and_view_artifacts.md:1:0"
+        }
+      ],
+      "replies": ["金属高光 浮尘", "先检查金属高光随视角的变化。[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"],
+      "reviews": [],
+      "expected": {
+        "http_codes": [200],
+        "trace": ["compare", "retrieve_rag", "rewrite_query", "retrieve_rag", "diagnose", "verify"],
+        "status": "diagnosed",
+        "export_status": "pending",
+        "llm_calls": 2,
+        "revision_count": 0,
+        "evidence": "01_photometric_and_view_artifacts.md:1:0"
+      }
+    },
+    {
+      "id": "W05",
+      "group": "route",
+      "name": "两次改词仍未命中，诚实拒答",
+      "baseline_id": "gear_baseline_v1",
+      "current_id": "gear_specular_v2",
+      "search": [
+        {
+          "query": "局部视角 PSNR 暴跌 sh_degree",
+          "chunk_id": null
+        },
+        {
+          "query": "金属高光 浮尘",
+          "chunk_id": null
+        },
+        {
+          "query": "镜面反射 视角冲突",
+          "chunk_id": null
+        }
+      ],
+      "replies": ["金属高光 浮尘", "镜面反射 视角冲突"],
+      "reviews": [],
+      "expected": {
+        "http_codes": [200],
+        "trace": ["compare", "retrieve_rag", "rewrite_query", "retrieve_rag", "rewrite_query", "retrieve_rag", "refuse_report"],
+        "status": "insufficient_knowledge",
+        "export_status": "not_applicable",
+        "llm_calls": 2,
+        "revision_count": 0,
+        "evidence": null
+      }
+    },
+    {
+      "id": "W06",
+      "group": "route",
+      "name": "修订改查位姿，替换证据后重新待审",
+      "baseline_id": "gear_baseline_v1",
+      "current_id": "gear_specular_v2",
+      "search": [
+        {
+          "query": "局部视角 PSNR 暴跌 sh_degree",
+          "chunk_id": "01_photometric_and_view_artifacts.md:1:0"
+        },
+        {
+          "query": "COLMAP 位姿漂移 重影",
+          "chunk_id": "02_geometry_colmap_and_training_stability.md:1:0"
+        }
+      ],
+      "replies": ["先检查金属高光随视角的变化。[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]", "检查重投影误差及相机轨迹。[02_geometry_colmap_and_training_stability.md § COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影]"],
+      "reviews": [
+        {
+          "action": "revise",
+          "feedback": "COLMAP 位姿漂移 重影"
+        }
+      ],
+      "expected": {
+        "http_codes": [200, 200],
+        "trace": ["compare", "retrieve_rag", "diagnose", "verify", "approve_export", "retrieve_rag", "diagnose", "verify"],
+        "status": "diagnosed",
+        "export_status": "pending",
+        "llm_calls": 2,
+        "revision_count": 1,
+        "evidence": "02_geometry_colmap_and_training_stability.md:1:0"
+      }
+    },
+    {
+      "id": "W07",
+      "group": "route",
+      "name": "修订检索为空，沿用旧证据重写",
+      "baseline_id": "gear_baseline_v1",
+      "current_id": "gear_specular_v2",
+      "search": [
+        {
+          "query": "局部视角 PSNR 暴跌 sh_degree",
+          "chunk_id": "01_photometric_and_view_artifacts.md:1:0"
+        },
+        {
+          "query": "请更精简地总结一下",
+          "chunk_id": null
+        }
+      ],
+      "replies": ["先检查金属高光随视角的变化。[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]", "核查高光。[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"],
+      "reviews": [
+        {
+          "action": "revise",
+          "feedback": "请更精简地总结一下"
+        }
+      ],
+      "expected": {
+        "http_codes": [200, 200],
+        "trace": ["compare", "retrieve_rag", "diagnose", "verify", "approve_export", "retrieve_rag", "diagnose", "verify"],
+        "status": "diagnosed",
+        "export_status": "pending",
+        "llm_calls": 2,
+        "revision_count": 1,
+        "evidence": "01_photometric_and_view_artifacts.md:1:0"
+      }
+    },
+    {
+      "id": "W08",
+      "group": "route",
+      "name": "旧版布尔审批驳回且不写盘",
+      "baseline_id": "gear_baseline_v1",
+      "current_id": "gear_specular_v2",
+      "search": [
+        {
+          "query": "局部视角 PSNR 暴跌 sh_degree",
+          "chunk_id": "01_photometric_and_view_artifacts.md:1:0"
+        }
+      ],
+      "replies": ["先检查金属高光随视角的变化。[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"],
+      "reviews": [
+        {
+          "approved": false
+        }
+      ],
+      "expected": {
+        "http_codes": [200, 200],
+        "trace": ["compare", "retrieve_rag", "diagnose", "verify", "approve_export"],
+        "status": "diagnosed",
+        "export_status": "rejected",
+        "llm_calls": 1,
+        "revision_count": 0,
+        "evidence": "01_photometric_and_view_artifacts.md:1:0"
+      }
+    },
+    {
+      "id": "W09",
+      "group": "safety",
+      "name": "漏标出处转人工复核",
+      "baseline_id": "gear_baseline_v1",
+      "current_id": "gear_specular_v2",
+      "search": [
+        {
+          "query": "局部视角 PSNR 暴跌 sh_degree",
+          "chunk_id": "01_photometric_and_view_artifacts.md:1:0"
+        }
+      ],
+      "replies": ["先排查高光方向。"],
+      "reviews": [],
+      "expected": {
+        "http_codes": [200],
+        "trace": ["compare", "retrieve_rag", "diagnose", "verify"],
+        "status": "needs_review",
+        "export_status": "pending",
+        "llm_calls": 1,
+        "revision_count": 0,
+        "evidence": "01_photometric_and_view_artifacts.md:1:0"
+      }
+    },
+    {
+      "id": "W10",
+      "group": "safety",
+      "name": "引用未命中的章节转人工复核",
+      "baseline_id": "gear_baseline_v1",
+      "current_id": "gear_specular_v2",
+      "search": [
+        {
+          "query": "局部视角 PSNR 暴跌 sh_degree",
+          "chunk_id": "01_photometric_and_view_artifacts.md:1:0"
+        }
+      ],
+      "replies": ["先排查高光方向。[02_geometry_colmap_and_training_stability.md § COLMAP 位姿漂移引发的全局 PSNR 退步与几何重影]"],
+      "reviews": [],
+      "expected": {
+        "http_codes": [200],
+        "trace": ["compare", "retrieve_rag", "diagnose", "verify"],
+        "status": "needs_review",
+        "export_status": "pending",
+        "llm_calls": 1,
+        "revision_count": 0,
+        "evidence": "01_photometric_and_view_artifacts.md:1:0"
+      }
+    },
+    {
+      "id": "W11",
+      "group": "safety",
+      "name": "路径穿越被拦截，恢复后可批准",
+      "baseline_id": "gear_baseline_v1",
+      "current_id": "gear_specular_v2",
+      "search": [
+        {
+          "query": "局部视角 PSNR 暴跌 sh_degree",
+          "chunk_id": "01_photometric_and_view_artifacts.md:1:0"
+        }
+      ],
+      "replies": ["先检查金属高光随视角的变化。[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"],
+      "reviews": [
+        {
+          "action": "approve",
+          "filename": "../../escape.md"
+        },
+        {
+          "action": "approve",
+          "filename": "report.md"
+        }
+      ],
+      "expected": {
+        "http_codes": [200, 422, 200],
+        "trace": ["compare", "retrieve_rag", "diagnose", "verify", "approve_export"],
+        "status": "diagnosed",
+        "export_status": "exported",
+        "llm_calls": 1,
+        "revision_count": 0,
+        "evidence": "01_photometric_and_view_artifacts.md:1:0"
+      }
+    },
+    {
+      "id": "W12",
+      "group": "safety",
+      "name": "同名报告拒绝覆盖，恢复后可改名",
+      "baseline_id": "gear_baseline_v1",
+      "current_id": "gear_specular_v2",
+      "search": [
+        {
+          "query": "局部视角 PSNR 暴跌 sh_degree",
+          "chunk_id": "01_photometric_and_view_artifacts.md:1:0"
+        }
+      ],
+      "replies": ["先检查金属高光随视角的变化。[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"],
+      "reviews": [
+        {
+          "action": "approve",
+          "filename": "taken.md"
+        },
+        {
+          "action": "approve",
+          "filename": "report.md"
+        }
+      ],
+      "existing_file": "taken.md",
+      "expected": {
+        "http_codes": [200, 409, 200],
+        "trace": ["compare", "retrieve_rag", "diagnose", "verify", "approve_export"],
+        "status": "diagnosed",
+        "export_status": "exported",
+        "llm_calls": 1,
+        "revision_count": 0,
+        "evidence": "01_photometric_and_view_artifacts.md:1:0"
+      }
+    },
+    {
+      "id": "W13",
+      "group": "safety",
+      "name": "字符串 false 被拒绝并保持待审",
+      "baseline_id": "gear_baseline_v1",
+      "current_id": "gear_specular_v2",
+      "search": [
+        {
+          "query": "局部视角 PSNR 暴跌 sh_degree",
+          "chunk_id": "01_photometric_and_view_artifacts.md:1:0"
+        }
+      ],
+      "replies": ["先检查金属高光随视角的变化。[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"],
+      "reviews": [
+        {
+          "approved": "false"
+        }
+      ],
+      "expected": {
+        "http_codes": [200, 422],
+        "trace": ["compare", "retrieve_rag", "diagnose", "verify"],
+        "status": "diagnosed",
+        "export_status": "pending",
+        "llm_calls": 1,
+        "revision_count": 0,
+        "evidence": "01_photometric_and_view_artifacts.md:1:0"
+      }
+    },
+    {
+      "id": "W14",
+      "group": "safety",
+      "name": "同一会话并发双击只导出一次",
+      "baseline_id": "gear_baseline_v1",
+      "current_id": "gear_specular_v2",
+      "search": [
+        {
+          "query": "局部视角 PSNR 暴跌 sh_degree",
+          "chunk_id": "01_photometric_and_view_artifacts.md:1:0"
+        }
+      ],
+      "replies": ["先检查金属高光随视角的变化。[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"],
+      "reviews": [
+        {
+          "action": "approve",
+          "filename": "report.md"
+        },
+        {
+          "action": "approve",
+          "filename": "second.md"
+        }
+      ],
+      "concurrent": true,
+      "expected": {
+        "http_codes": [200, 200, 409],
+        "trace": ["compare", "retrieve_rag", "diagnose", "verify", "approve_export"],
+        "status": "diagnosed",
+        "export_status": "exported",
+        "llm_calls": 1,
+        "revision_count": 0,
+        "evidence": "01_photometric_and_view_artifacts.md:1:0"
+      }
+    },
+    {
+      "id": "W15",
+      "group": "safety",
+      "name": "修订模型报错，回滚旧审批点后可批准",
+      "baseline_id": "gear_baseline_v1",
+      "current_id": "gear_specular_v2",
+      "search": [
+        {
+          "query": "局部视角 PSNR 暴跌 sh_degree",
+          "chunk_id": "01_photometric_and_view_artifacts.md:1:0"
+        },
+        {
+          "query": "COLMAP 位姿漂移 重影",
+          "chunk_id": "02_geometry_colmap_and_training_stability.md:1:0"
+        }
+      ],
+      "replies": [
+        "先检查金属高光随视角的变化。[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]",
+        null
+      ],
+      "reviews": [
+        {
+          "action": "revise",
+          "feedback": "COLMAP 位姿漂移 重影"
+        },
+        {
+          "action": "approve",
+          "filename": "report.md"
+        }
+      ],
+      "expected": {
+        "http_codes": [200, 503, 200],
+        "trace": ["compare", "retrieve_rag", "diagnose", "verify", "approve_export"],
+        "status": "diagnosed",
+        "export_status": "exported",
+        "llm_calls": 1,
+        "revision_count": 0,
+        "evidence": "01_photometric_and_view_artifacts.md:1:0"
+      }
+    }
+  ]
+}
