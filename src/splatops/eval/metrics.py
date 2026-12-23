@@ -85,3 +85,35 @@ def summarize_by_split(results: Sequence[QueryResult], k: int = 3) -> dict:
             "mean_latency_ms": _mean(r.latency_ms for r in rows),
         }
     return summary
+
+
+def select_dev_threshold(rows: Sequence[QueryResult], k: int = 3) -> dict:
+    """仅允许未过滤的 dev 排名。选择使 Recall@k 与拒答准确率均值最大的区间。"""
+    if not rows or any(r.split != "dev" for r in rows):
+        raise ValueError("阈值选择仅允许 dev 数据")
+    # 正例只在目标章节分数处改变得分，负例只在第一名分数处改变得分。
+    positive, negative = {}, {}
+    for row in rows:
+        if row.expected is None:
+            negative[row.id] = row.hits[0].score if row.hits else None
+        else:
+            positive[row.id] = next((h.score for h in row.hits[:k]
+                                     if (h.doc_name, h.section_title) == row.expected), None)
+    if not positive or not negative:
+        raise ValueError("dev 需要同时包含检索题和拒答题")
+    edges = sorted({0.0, 1.0, *[s for s in (*positive.values(), *negative.values()) if s is not None]})
+    candidates = []
+    for low, high in zip(edges, edges[1:]):
+        threshold = (low + high) / 2
+        hits = sum(s is not None and s >= threshold for s in positive.values())
+        refusals = sum(s is None or s < threshold for s in negative.values())
+        # 用整数做等权比较，避免浮点误差打破平局。依次优先召回和更宽的区间。
+        objective = hits * len(negative) + refusals * len(positive)
+        candidates.append((objective, hits, high - low, low, high, refusals))
+    _, hits, _, low, high, refusals = max(candidates)
+    return {
+        "split": "dev", "top_k": k, "min_score": (low + high) / 2,
+        "interval_open_closed": [low, high], "recall_at_k": hits / len(positive),
+        "refusal_accuracy": refusals / len(negative),
+        "target_scores_in_top_k": positive, "negative_top_scores": negative,
+    }

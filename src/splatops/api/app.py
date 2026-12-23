@@ -14,7 +14,9 @@ from splatops.api.diagnostics import router as diagnostics_router
 from splatops.domain.analyzer import compare_experiments
 from splatops.domain.models import ComparisonResult, ExperimentRun
 from splatops.rag.chunker import load_knowledge_dir
-from splatops.rag.hybrid import Embedder, FastEmbedder, HashEmbedder, HybridSearchService, SearchHit
+from splatops.rag.hybrid import (
+    Embedder, FastCrossEncoderReranker, FastEmbedder, HashEmbedder, HybridSearchService, Reranker, SearchHit,
+)
 from splatops.repositories.experiment_repo import ExperimentRepository
 
 
@@ -36,20 +38,32 @@ def create_app(
     checkpoints_path: Path | str = "data/runtime/checkpoints.db",
     reports_dir: Path | str = "reports",
     llm: LLMClient | None = None,
+    reranker: Reranker | None = None,
+    min_score: float | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         with ExitStack() as stack:
             app.state.repo = stack.enter_context(closing(ExperimentRepository(database_url)))
             model = embedder
+            ranker = reranker
             if model is None:
                 use_hash = os.getenv("SPLATOPS_EMBEDDER", "fastembed").strip().lower() == "hash"
                 model = HashEmbedder() if use_hash else FastEmbedder()
+                # 手动注入的测试组件不受宿主机精排配置影响。
+                if ranker is None and not use_hash:
+                    mode = os.getenv("SPLATOPS_RERANKER", "heuristic").strip().lower()
+                    if mode == "cross_encoder":
+                        ranker = FastCrossEncoderReranker()
+                    elif mode != "heuristic":
+                        raise ValueError("SPLATOPS_RERANKER 仅支持 heuristic 或 cross_encoder")
             location = str(qdrant_location)
             if location != ":memory:" and not location.startswith(("http://", "https://")):
                 Path(location).mkdir(parents=True, exist_ok=True)
             chunks = load_knowledge_dir(Path(knowledge_dir))
-            app.state.search = stack.enter_context(closing(HybridSearchService(chunks, model, location)))
+            app.state.search = stack.enter_context(closing(
+                HybridSearchService(chunks, model, location, min_score=min_score, reranker=ranker)
+            ))
             checkpoints = stack.enter_context(SqliteCheckpointerStore(checkpoints_path))
             app.state.approval_lock = Lock()
             app.state.diagnostic_graph = build_diagnostic_graph(

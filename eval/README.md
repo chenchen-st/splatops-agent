@@ -1,4 +1,4 @@
-# SplatOps v0.4.1 离线基线
+# SplatOps 离线基线与检索消融
 
 [题集](benchmark_50.json) 和 [冻结报告](baseline_v04.json) 配套使用。开发时用 dev 选择参数，确定方案后再对照 test。两组共享同一份公开知识库，划分单位是问题。overall 直接按题合并，不能作为独立留出集。
 
@@ -11,19 +11,29 @@
 
 ## 复现
 
-在仓库根目录使用 Python 3.12。常规测试只需核心依赖和 pytest。正式评测还需要安装 `pip install -e ".[embed]"`，并将 `FASTEMBED_CACHE_PATH` 指向已有的 FastEmbed 缓存根目录。脚本启用离线模式，找不到 `BAAI/bge-small-zh-v1.5` 权重时停止。
+在仓库根目录使用 Python 3.12。常规测试只需核心依赖和 pytest。正式评测使用 `pip install -e ".[embed]"`，本次使用 FastEmbed 0.9.1。将 `FASTEMBED_CACHE_PATH` 指向已有缓存根目录。脚本启用离线模式，需要提前缓存 `BAAI/bge-small-zh-v1.5` 和 `BAAI/bge-reranker-v2-m3-int8` 两份权重。
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v -W error
-.\.venv\Scripts\python.exe scripts/run_eval.py
+.\.venv\Scripts\python.exe scripts/run_eval.py --calibrate-dev
 .\.venv\Scripts\python.exe scripts/run_eval.py --output eval/replay.json
 ```
 
-省略 `--output` 时只打印 Markdown。另存新文件可以保留原始基线。报告的 `metadata` 包含包版本、模型文件 SHA-256、题集和相关代码的 SHA-256（文本统一 LF 后计算）。比较前先检查题集与知识库指纹。
+第一条评测命令只复核 dev 分数和阈值，不修改运行配置。第二条直接用已锁定的值运行全部五组并检查三条旧基线的非耗时指标和逐题排名。省略 `--output` 时只打印结果。请将复现实验另存，与[本次消融报告](ablation_rag.json)对照。报告的 `metadata` 包含包版本、模型文件 SHA-256、题集和相关代码的 SHA-256（文本统一 LF 后计算）。
+
+## 消融变量与阈值
+
+1. 两个单路对照组沿用 BM25、BGE 各自的正分过滤。三个混合配置均以 BM25 和 BGE 各前 10 个切片做 RRF，给全部融合候选打分并排序。
+2. Hybrid Baseline 沿用启发式打分和 0.28 门槛，显式关闭去重。Hybrid + Dedup 只打开去重开关，按文件名和章节标题保留得分最高的切片，再过滤、截断。
+3. 最后一组保留去重，改用 INT8 Cross-Encoder 给查询和“章节标题 + 换行 + 正文”配对打分。FastEmbed 0.9.1 对该模型输出原始 logit。适配器只做一次稳定 sigmoid，分数表示相关性强弱，不能直接解读为正确概率。
+
+阈值只用 dev 的 10 道正例和 4 道负例选择。影响分数的边界为正例 Top-3 内的目标分和负例第一名的分数。没有进入 Top-3 的目标始终算未命中。最大化 Recall@3 和拒答准确率的算术平均，平分时优先保留召回，再选最宽区间的中点。选中的区间是 (0.0303185168324227, 0.09311992060801995]，锁定值为 `0.061719218720221326`。最后一行同时改变了打分模型和配套阈值，不能把收益全部归因于模型本身。
+
+API 默认使用启发式精排并开启去重。设置 `SPLATOPS_RERANKER=cross_encoder` 可启用本地模型，`heuristic` 可切回。手动注入 embedder 或使用离线哈希向量时不会自动加载精排模型，仍可通过 `create_app(reranker=..., min_score=...)` 显式覆盖。
 
 ## 计分
 
-- BM25 与 BGE 分别使用原始检索器的正分结果。混合检索直接调用当前服务的 RRF 与默认精排，沿用 0.28 阈值。三者使用同一批 22 个块。保留原始 Top-3 和重复位置。
+- 五种方法使用同一批 22 个块，计分直接使用各方法返回的 Top-3，不在评测阶段额外去重。三道 dev 重点题的 `dev_focus` 额外记录门槛前的候选，用于解释未召回和拒答，不计入计时。
 - 正常题每题标注一个精确的文件名和二级标题。Recall@3 取命中比例。MRR@3 取首次命中名次倒数的平均值，未命中记 0。仅相关但不属于目标章节的结果不计分。
 - 每题取实际返回数 n 和不同章节数 u，分别报告 u 的均值、唯一章节比例 u/n、同章节重复率 (n−u)/n，以及出现任何重复的题目比例。空结果的两个比例都记 0。所有指标先逐题计算再平均。
 - 拒答准确率只看负例中返回空列表的比例。向量检索仅过滤非正分，没有独立的拒答阈值。

@@ -1,15 +1,23 @@
 import sys
-from math import hypot
+from contextlib import closing
+from math import exp, hypot
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
+from fastapi.testclient import TestClient
 
+from splatops.api.app import create_app
 from splatops.rag.chunker import chunk_markdown, load_knowledge_dir
 from splatops.rag.hybrid import (
+    CROSS_ENCODER_MIN_SCORE,
+    FastCrossEncoderReranker,
     FastEmbedder,
     HashEmbedder,
     HybridSearchService,
     QdrantVectorRetriever,
+    SearchHit,
     reciprocal_rank_fusion,
 )
 
@@ -125,3 +133,81 @@ def test_batch_reranker_can_change_ranking_and_reject_all():
         assert search.search("显存 A") == []
     finally:
         search.close()
+
+
+@pytest.mark.parametrize("dedup,expected", [(True, [1, 2, 3]), (False, [1, 0, 2])])
+def test_dedup_keeps_best_reranked_chunk_before_cutoff(dedup, expected):
+    # 两个同节切片、同文档的另一节、另一个文档的同名节。
+    chunks = chunk_markdown("## A\nabcdeFGHIJ\n## B\nabc", "one.md", max_chars=5, overlap=0)
+    chunks += chunk_markdown("## A\nxyz", "two.md")
+    ranked = [(c, 1 / i) for i, c in enumerate(chunks, 1)]
+    def rerank(query, hits):
+        # 在精排调用当下检查 RRF 顺序，后续排序会原地改动列表。
+        assert [h.chunk_id for h in hits] == [c.chunk_id for c in chunks]
+        assert hits[0].score > hits[1].score
+        return [0.8, 0.95, 0.7, 0.6]
+
+    with closing(HybridSearchService([], HashEmbedder(), reranker=rerank, min_score=0.6,
+                                     deduplicate_sections=dedup)) as service:
+        service.bm25.search = Mock(return_value=ranked)
+        service.vector.search = Mock(return_value=ranked)
+        hits = service.search("topic", top_k=3)
+        service.bm25.search.assert_called_once_with("topic", 10)
+        service.vector.search.assert_called_once_with("topic", 10)
+        assert [h.chunk_id for h in hits] == [chunks[i].chunk_id for i in expected]
+        assert hits[0].bm25_rank == hits[0].vector_rank == 2
+        assert hits[0].score == 0.95
+
+
+def test_default_dedup_and_min_score_after_reranking():
+    chunks = chunk_markdown("## A\n显存显存\n## B\n显存", "a.md", max_chars=2, overlap=0)
+    with closing(HybridSearchService(chunks, HashEmbedder(), reranker=lambda q, hits: [
+        0.28 if h.section_title == "A" else 0.27 for h in hits
+    ])) as service:
+        assert [h.section_title for h in service.search("显存")] == ["A"]
+
+
+def test_cross_encoder_lazy_batch_sigmoid(monkeypatch):
+    constructor = Mock()
+    monkeypatch.setitem(sys.modules, "fastembed.rerank.cross_encoder", SimpleNamespace(TextCrossEncoder=constructor))
+    encoder = FastCrossEncoderReranker()
+    assert encoder("q", []) == []
+    constructor.assert_not_called()
+    hits = [SearchHit(chunk_id=str(i), doc_name="a.md", section_title="小节", content=f"内容{i}", score=0)
+            for i in range(5)]
+    constructor.return_value.rerank.side_effect = lambda q, docs: iter([-1000, -1, 0, 0.5, 1000])
+    scores = encoder("查询", hits)
+    assert 0 < scores[0] < scores[1] and scores[-2] < scores[-1] < 1
+    assert scores[1:4] == pytest.approx([1 / (1 + exp(1)), 0.5, 1 / (1 + exp(-0.5))])
+    constructor.return_value.rerank.assert_called_once_with("查询", [f"小节\n内容{i}" for i in range(5)])
+    assert encoder("另一个查询", hits) == scores
+    constructor.assert_called_once_with(model_name="BAAI/bge-reranker-v2-m3-int8")
+
+
+def test_cross_encoder_optional_dependency(monkeypatch):
+    monkeypatch.setitem(sys.modules, "fastembed.rerank.cross_encoder", None)
+    with pytest.raises(ImportError, match="pip install"):
+        FastCrossEncoderReranker().model
+
+
+def test_api_reranker_injection_and_offline_isolation(tmp_path, monkeypatch):
+    monkeypatch.setenv("SPLATOPS_RERANKER", "cross_encoder")
+    monkeypatch.setenv("SPLATOPS_EMBEDDER", "fastembed")
+    options = dict(database_url=f"sqlite:///{tmp_path / 'api.db'}", qdrant_location=":memory:",
+                   checkpoints_path=tmp_path / "cp.db", knowledge_dir=tmp_path)
+    with TestClient(create_app(**options, embedder=HashEmbedder())) as client:
+        assert client.app.state.search.reranker is None
+        assert client.app.state.search.min_score == 0.28
+    ranker = Mock()
+    with TestClient(create_app(**options, embedder=HashEmbedder(), reranker=ranker, min_score=0.0)) as client:
+        assert client.app.state.search.reranker is ranker
+        assert client.app.state.search.min_score == 0.0
+    # 空知识库无需载入任何权重。
+    with TestClient(create_app(**options)) as client:
+        search = client.app.state.search
+        assert isinstance(search.reranker, FastCrossEncoderReranker)
+        assert search.min_score == CROSS_ENCODER_MIN_SCORE
+        assert "model" not in vars(search.reranker)
+    monkeypatch.setenv("SPLATOPS_RERANKER", "heuristic")
+    with TestClient(create_app(**options)) as client:
+        assert client.app.state.search.reranker is None

@@ -8,7 +8,7 @@ import pytest
 
 from splatops.eval.metrics import (
     QueryResult, RankedHit, mrr_at_k, recall_at_k, refusal_accuracy,
-    section_duplication_rate, summarize_by_split, unique_section_ratio,
+    section_duplication_rate, select_dev_threshold, summarize_by_split, unique_section_ratio,
 )
 from splatops.eval.workflows import run_workflows
 from splatops.rag.chunker import load_knowledge_dir
@@ -102,6 +102,24 @@ def test_refusal_only_counts_empty_lists():
     assert refusal_accuracy([[B], [A, C]]) == 0
     assert refusal_accuracy([[], [A], []]) == pytest.approx(2 / 3)
     assert refusal_accuracy([[], []]) == 1
+
+
+def test_threshold_uses_only_dev_and_target_rank():
+    gold = RankedHit("a", *A, 0.3)
+    distractor = RankedHit("b", *B, 0.8)
+    positive = QueryResult("R", "dev", "正例", A, [distractor, gold], 0.0)
+    negative = QueryResult("N", "dev", "负例", None, [RankedHit("c", *C, 0.1)], 0.0)
+    selected = select_dev_threshold([positive, negative])
+    assert selected["min_score"] == pytest.approx(0.2)
+    assert selected["recall_at_k"] == selected["refusal_accuracy"] == 1.0
+    with pytest.raises(ValueError, match="dev"):
+        select_dev_threshold([positive, negative, QueryResult("T", "test", "留出", A, [gold], 0)])
+
+
+def test_dev_threshold_tie_favors_recall():
+    positive = QueryResult("R", "dev", "正例", A, [RankedHit("a", *A, 0.2)], 0)
+    negative = QueryResult("N", "dev", "负例", None, [RankedHit("b", *B, 0.6)], 0)
+    assert select_dev_threshold([positive, negative])["min_score"] == pytest.approx(0.1)
 
 
 def test_split_aggregation_and_denominators():
