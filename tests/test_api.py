@@ -1,11 +1,14 @@
 import json
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import event
 
+from splatops.agent.llm import FakeLLMClient
 from splatops.api.app import create_app
 from splatops.rag.hybrid import HashEmbedder
 
@@ -24,12 +27,13 @@ def database_url(tmp_path: Path) -> str:
     return f"sqlite:///{tmp_path / 'data' / 'runtime' / 'test.db'}"
 
 
-def api_client(database_url: str, tmp_path: Path, qdrant_location: Path | str = ":memory:") -> TestClient:
+def api_client(database_url: str, tmp_path: Path, qdrant_location: Path | str = ":memory:", llm=None) -> TestClient:
     app = create_app(
         database_url,
         knowledge_dir=SAMPLE_DIR.parent / "knowledge_base",
         qdrant_location=qdrant_location,
         embedder=HashEmbedder(),
+        llm=llm, redis_url="",
         checkpoints_path=tmp_path / "checkpoints.db",
         reports_dir=tmp_path / "reports",
     )
@@ -72,6 +76,54 @@ def test_invalid_experiment_returns_422(client):
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", "summary", "psnr"]
     assert client.get("/experiments").json() == []
+
+
+def test_summary_projects_columns_filters_and_preserves_full_view(client):
+    baseline, other = sample(BASELINE), sample(SPECULAR)
+    other["scene"] = "second_scene"
+    for run in (other, baseline):
+        assert client.post("/experiments", json=run).status_code == 200
+    assert client.get("/experiments").json() == client.get("/experiments?view=full").json() == [baseline, other]
+    assert client.get("/experiments?view=unknown").status_code == 422
+
+    queries = []
+
+    @event.listens_for(client.app.state.repo.engine, "before_cursor_execute")
+    def capture_sql(conn, cursor, statement, parameters, context, executemany):
+        queries.append(statement.lower())
+
+    response = client.get("/experiments?view=summary")
+    assert response.status_code == 200
+    items = response.json()
+    assert [row["exp_id"] for row in items] == [BASELINE, SPECULAR]
+    assert client.get("/experiments?view=summary&scene=second_scene").json() == [items[1]]
+    for item, run in zip(items, [baseline, other], strict=True):
+        assert datetime.fromisoformat(item.pop("created_at"))
+        assert item == {"exp_id": run["exp_id"], "scene": run["scene"], **run["summary"]}
+    assert queries and all("payload_json" not in sql for sql in queries)
+
+
+def test_read_only_preview_then_diagnose_reuses_api_cache(database_url, tmp_path):
+    llm = FakeLLMClient(["复核高光。[01_photometric_and_view_artifacts.md § 高反光金属表面浮尘与局部视角 PSNR 暴跌]"])
+    with api_client(database_url, tmp_path, llm=llm) as client:
+        for exp_id in (BASELINE, SPECULAR):
+            assert client.post("/experiments", json=sample(exp_id)).status_code == 200
+        inputs = {"baseline_id": BASELINE, "current_id": SPECULAR}
+        preview = client.post("/comparisons?persist=false", json=inputs)
+        assert preview.status_code == 200 and preview.json()["has_anomaly"]
+        assert client.get("/comparisons").json() == []
+
+        response = client.get("/knowledge/search", params={"query": "局部视角 PSNR 暴跌 sh_degree"})
+        assert response.status_code == 200 and response.json()
+        assert client.get("/knowledge/cache/stats").json()["misses"] == 1
+        diagnosis = client.post("/diagnostics/run", json=inputs)
+        assert diagnosis.status_code == 200 and diagnosis.json()["status"] == "diagnosed"
+        assert "retrieve_rag" in diagnosis.json()["trace"]
+        assert client.get("/comparisons").json() == [preview.json()]
+        assert client.get("/knowledge/cache/stats").json() == {
+            "backend": "memory", "kb_version": 0, "hits": 1, "misses": 1,
+            "empty_hits": 0, "fallbacks": 0, "hit_rate": 0.5,
+        }
 
 
 def test_comparisons_persist_and_filter(database_url, tmp_path):
@@ -198,6 +250,21 @@ def test_upload_knowledge_accepts_uppercase_text_with_bom(client):
     response = client.post("/knowledge/upload", files=files)
     assert response.status_code == 200
     assert response.json() == {"doc_name": "notes.TXT", "chunks_indexed": 1}
+
+
+def test_upload_invalidates_negative_and_positive_entries(client):
+    params = {"query": "cache_version_probe", "top_k": 1}
+    for _ in range(2):
+        assert client.get("/knowledge/search", params=params).json() == []
+    for version in (1, 2):
+        content = f"## cache_version_probe\ncache_version_probe 第 {version} 版".encode()
+        uploaded = client.post("/knowledge/upload", files={"file": ("notes.md", content)})
+        assert uploaded.status_code == 200
+        item, = client.get("/knowledge/search", params=params).json()
+        assert item["doc_name"] == "notes.md" and f"第 {version} 版" in item["content"]
+        stats = client.get("/knowledge/cache/stats").json()
+        assert stats["kb_version"] == version and stats["misses"] == version + 1
+        assert stats["empty_hits"] == stats["hits"] == 1
 
 
 @pytest.mark.parametrize(("name", "content"), [

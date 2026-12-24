@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel
 
 
@@ -13,6 +15,12 @@ class ExperimentSummary(BaseModel):
     lpips: float
     num_gaussians: int
     peak_vram_mb: int
+
+
+class ExperimentSummaryItem(ExperimentSummary):
+    exp_id: str
+    scene: str
+    created_at: datetime
 
 
 class ExperimentRun(BaseModel):

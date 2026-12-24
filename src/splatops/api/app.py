@@ -3,6 +3,7 @@ import os
 from contextlib import ExitStack, asynccontextmanager, closing
 from pathlib import Path
 from threading import Lock
+from typing import Literal
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel, ValidationError
@@ -12,11 +13,12 @@ from splatops.agent.harness import SqliteCheckpointerStore
 from splatops.agent.llm import LLMClient, LazyAnthropicChatClient
 from splatops.api.diagnostics import router as diagnostics_router
 from splatops.domain.analyzer import compare_experiments
-from splatops.domain.models import ComparisonResult, ExperimentRun
+from splatops.domain.models import ComparisonResult, ExperimentRun, ExperimentSummaryItem
 from splatops.rag.chunker import load_knowledge_dir
 from splatops.rag.hybrid import (
     Embedder, FastCrossEncoderReranker, FastEmbedder, HashEmbedder, HybridSearchService, Reranker, SearchHit,
 )
+from splatops.repositories.cache import CacheBackend, InMemoryTTLCache, RedisCache
 from splatops.repositories.experiment_repo import ExperimentRepository
 
 
@@ -40,6 +42,8 @@ def create_app(
     llm: LLMClient | None = None,
     reranker: Reranker | None = None,
     min_score: float | None = None,
+    cache: CacheBackend | None = None,
+    redis_url: str | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -61,8 +65,13 @@ def create_app(
             if location != ":memory:" and not location.startswith(("http://", "https://")):
                 Path(location).mkdir(parents=True, exist_ok=True)
             chunks = load_knowledge_dir(Path(knowledge_dir))
+            backend = cache
+            if backend is None:
+                url = (redis_url if redis_url is not None else os.getenv("REDIS_URL", "")).strip()
+                backend = RedisCache(url) if url else InMemoryTTLCache()
+            stack.callback(backend.close)
             app.state.search = stack.enter_context(closing(
-                HybridSearchService(chunks, model, location, min_score=min_score, reranker=ranker)
+                HybridSearchService(chunks, model, location, min_score=min_score, reranker=ranker, cache=backend)
             ))
             checkpoints = stack.enter_context(SqliteCheckpointerStore(checkpoints_path))
             app.state.approval_lock = Lock()
@@ -105,19 +114,24 @@ def create_app(
         return {"exp_id": run.exp_id, "scene": run.scene}
 
     @app.get("/experiments")
-    def list_experiments(scene: str | None = None) -> list[ExperimentRun]:
+    def list_experiments(
+        scene: str | None = None, view: Literal["full", "summary"] = "full",
+    ) -> list[ExperimentRun] | list[ExperimentSummaryItem]:
+        if view == "summary":
+            return app.state.repo.list_experiment_summaries(scene=scene)
         return app.state.repo.list_experiments(scene=scene)
 
     @app.get("/experiments/{exp_id}")
     def get_experiment(exp_id: str) -> ExperimentRun:
         return require_experiment(exp_id)
 
-    @app.post("/comparisons") 
-    def save_comparison(request: CompareRequest) -> ComparisonResult:
+    @app.post("/comparisons")
+    def save_comparison(request: CompareRequest, persist: bool = True) -> ComparisonResult:
         baseline = require_experiment(request.baseline_id)
         current = require_experiment(request.current_id)
         result = compare_experiments(baseline, current, top_k=request.top_k)
-        app.state.repo.save_comparison(result)
+        if persist:
+            app.state.repo.save_comparison(result)
         return result
 
     @app.get("/comparisons")
@@ -143,6 +157,10 @@ def create_app(
         if not query.strip() or top_k <= 0:
             return []
         return app.state.search.search(query, top_k=top_k)
+
+    @app.get("/knowledge/cache/stats")
+    def cache_stats():
+        return app.state.search.cache_stats()
 
     return app
 

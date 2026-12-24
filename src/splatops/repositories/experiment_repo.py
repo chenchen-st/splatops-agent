@@ -1,5 +1,5 @@
 from sqlalchemy import select
-from splatops.domain.models import ComparisonResult, ExperimentRun
+from splatops.domain.models import ComparisonResult, ExperimentRun, ExperimentSummaryItem
 from splatops.repositories.database import (
     ComparisonTable,
     ExperimentTable,
@@ -53,6 +53,19 @@ class ExperimentRepository:
                 stmt = stmt.where(ExperimentTable.scene == scene)
             rows = session.scalars(stmt).all()
             return [ExperimentRun.model_validate_json(r.payload_json) for r in rows]
+
+    def list_experiment_summaries(self, scene: str | None = None) -> list[ExperimentSummaryItem]:
+        """列表摘要只读取索引和指标列，避免加载完整逐视角数据。"""
+        table = ExperimentTable
+        stmt = select(
+            table.exp_id, table.scene, table.avg_psnr.label("psnr"),
+            table.avg_ssim.label("ssim"), table.avg_lpips.label("lpips"),
+            table.num_gaussians, table.peak_vram_mb, table.created_at,
+        ).order_by(table.avg_psnr.desc())
+        if scene is not None:
+            stmt = stmt.where(table.scene == scene)
+        with self.SessionLocal() as session:
+            return [ExperimentSummaryItem.model_validate(row) for row in session.execute(stmt).mappings()]
 
     def save_comparison(self, result: ComparisonResult) -> int:
         """把一次对比结果持久化进 comparison_records 表，并返回自增记录 ID。"""

@@ -18,6 +18,7 @@ dependencies = [
     "sqlalchemy>=2.0",
     "rank-bm25>=0.2.2",
     "qdrant-client>=1.12",
+    "redis>=5.0",
     "langgraph>=0.2",
     "langgraph-checkpoint-sqlite>=2.0",
     "langchain-anthropic>=0.3",
@@ -25,6 +26,7 @@ dependencies = [
 
 [project.optional-dependencies]
 embed = ["fastembed>=0.4"]
+ui = ["streamlit>=1.50", "plotly>=5.24"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
