@@ -1,4 +1,4 @@
-"""SplatOps Agent 纯 HTTP/SSE 客户端（仅依赖 httpx 与标准库，供 Streamlit 工作台与单测复用）。"""
+"""工作台和 MCP 共用的 HTTP/SSE 客户端，仅依赖 httpx 与标准库。"""
 
 from __future__ import annotations
 
@@ -41,6 +41,13 @@ def resolve_api_url(api_url: str | None = None) -> str:
     raw = api_url if api_url is not None else os.getenv("SPLATOPS_API_URL", DEFAULT_API_URL)
     cleaned = raw.strip().rstrip("/")
     return cleaned or DEFAULT_API_URL
+
+
+def _diagnostic_payload(baseline_id: str, current_id: str, top_k: int, thread_id: str | None) -> dict[str, Any]:
+    payload = {"baseline_id": baseline_id, "current_id": current_id, "top_k": top_k}
+    if thread_id:
+        payload["thread_id"] = thread_id
+    return payload
 
 
 def _format_validation_detail(items: list[Any]) -> str:
@@ -243,6 +250,17 @@ class SplatOpsClient:
         params = {"only_anomalies": "true" if only_anomalies else "false"}
         return self._request_json("GET", "/comparisons", params=params)
 
+    def run_diagnostic(
+        self,
+        baseline_id: str,
+        current_id: str,
+        top_k: int = 3,
+        thread_id: str | None = None,
+    ) -> dict[str, Any]:
+        """同步运行诊断，返回最终结果或等待人工审批的状态。"""
+        payload = _diagnostic_payload(baseline_id, current_id, top_k, thread_id)
+        return self._request_json("POST", "/diagnostics/run", json=payload)
+
     def stream_diagnostic(
         self,
         baseline_id: str,
@@ -250,14 +268,7 @@ class SplatOpsClient:
         top_k: int = 3,
         thread_id: str | None = None,
     ) -> Iterator[dict[str, Any]]:
-        payload: dict[str, Any] = {
-            "baseline_id": baseline_id,
-            "current_id": current_id,
-            "top_k": top_k,
-        }
-        if thread_id:
-            payload["thread_id"] = thread_id
-
+        payload = _diagnostic_payload(baseline_id, current_id, top_k, thread_id)
         try:
             with self._build_client(self.stream_timeout) as client:
                 with client.stream("POST", "/diagnostics/stream", json=payload) as response:
